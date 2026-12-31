@@ -152,7 +152,7 @@ class Configurator extends IPSModule
     private function getCamsFromServer()
     {
         $serverID = IPS_GetInstance($this->InstanceID)['ConnectionID'];
-        if ($serverID == 0 || !function_exists('MQTT_GetRetainedMessageTopicList') || IPS_GetInstance($serverID)['ModuleInfo']['ModuleID'] != self::MQTT_SERVER || !$this->HasActiveParent()) {
+        if ($serverID == 0 || IPS_GetInstance($serverID)['ModuleInfo']['ModuleID'] != self::MQTT_SERVER || !$this->HasActiveParent()) {
             return [];
         }
 

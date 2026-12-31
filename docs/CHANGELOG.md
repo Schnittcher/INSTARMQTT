@@ -3,7 +3,7 @@
 ## 31.12.2026 - Version 2.0
 
 ### Neu
-- Achtung: Das Modul benötigt jetzt mindestens Symcon 8.0.
+- Achtung: Das Modul benötigt jetzt mindestens Symcon 9.1.
 - Neue Instanz "INSTAR Kachel" mit Livebild samt Ton oder Standbild, Alarmanzeige mit erkannten Objekten und Schaltflächen für Alarm, Stummschaltung, Aufnahme, Nachtsicht und Privatbereiche.
 - INSTAR Kachel: Schwenkbare Kameras bewegen, Positionen speichern und anfahren und die Tour schalten.
 - INSTAR Kachel: Alarmbereiche und Privatbereiche direkt auf dem Bild zeichnen und einstellen.

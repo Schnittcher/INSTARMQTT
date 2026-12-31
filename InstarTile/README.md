@@ -20,7 +20,7 @@ MQTT Topic Präfix | Wird über den Konfigurator gefüllt.
 MQTT Client ID      | Wird über den Konfigurator gefüllt.
 Bild aktualisieren | Legt fest, wie oft die Kachel ein neues Bild anfordert, wenn sie kein Livebild zeigt. Beim Umschalten auf "Bild" wird immer ein neues Bild geholt.
 
-Die Instanz anschließend in der Visualisierung anzeigen. Die eigene Vollbildansicht der Kachel gibt es ab Symcon 9.1.
+Die Instanz anschließend in der Visualisierung anzeigen. Die Kachel hat eine eigene Vollbildansicht.
 
 ## 2. Bedienung
 
@@ -97,4 +97,4 @@ Für das Livebild wird eine [Camera](../Camera/README.md) Instanz für dieselbe 
 
 Lässt sich keine Verbindung aufbauen, zeigt die Kachel das Standbild der Kamera und versucht es später noch einmal. Das kann zum Beispiel unterwegs passieren, wenn die Visualisierung nicht im selben Netzwerk ist.
 
-Kann die installierte Version von Symcon das Livebild nicht in der Kachel zeigen, erscheint die Schaltfläche "Livebild". Sie öffnet den Stream der Camera Instanz.
+Kann der verwendete Browser das Livebild nicht in der Kachel zeigen, erscheint die Schaltfläche "Livebild". Sie öffnet den Stream der Camera Instanz.

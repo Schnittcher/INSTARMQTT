@@ -377,7 +377,7 @@
         const live = {wanted: true, grab: false, audio: false, sound: false, pc: null, client: '', session: '', playing: false, failed: false, timer: 0, keep: 0, retry: 0};
         const shot = {url: '', time: 0, loading: false, timer: 0};
         const storageKey = () => 'instarTileMode' + data.id;
-        const liveSupported = () => !!data.stream && !!data.canLive && !!window.RTCPeerConnection;
+        const liveSupported = () => !!data.stream && !!window.RTCPeerConnection;
 
         function stopLive() {
             clearTimeout(live.timer);

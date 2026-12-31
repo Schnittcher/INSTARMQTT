@@ -254,8 +254,8 @@ class InstarTile extends InstarConnection
 
         $this->RegisterTimer('PtzStop', 0, 'IPS_RequestAction($_IPS["TARGET"], "Ptz", "stop");');
 
-        //Kachel mit eigener Vollbildansicht, die Konstante gibt es erst ab Symcon 9.1
-        $this->SetVisualizationType(defined('INSTANCE_VISUALIZATION_TYPE_HTML_FULLSCREEN') ? INSTANCE_VISUALIZATION_TYPE_HTML_FULLSCREEN : 1);
+        //Kachel mit eigener Vollbildansicht
+        $this->SetVisualizationType(INSTANCE_VISUALIZATION_TYPE_HTML_FULLSCREEN);
 
         $this->RegisterMessage($this->InstanceID, FM_CONNECT);
         $this->RegisterMessage(0, IPS_KERNELSTARTED);
@@ -857,7 +857,7 @@ class InstarTile extends InstarConnection
         }
         $Answer = ['client' => $Request['client'], 'error' => true];
         $StreamID = $this->getStreamID();
-        if ($StreamID > 0 && $this->canPlayLive()) {
+        if ($StreamID > 0) {
             $Result = @IPS_ConnectMediaStreamEx($StreamID, json_encode(['sdp' => $Request['sdp'], 'type' => 'offer']));
             $Description = is_array($Result) ? json_decode($Result['SessionDescription'] ?? '', true) : null;
             if (is_array($Description) && isset($Result['SessionID'])) {
@@ -878,12 +878,6 @@ class InstarTile extends InstarConnection
     private function isLiveSession($SessionID)
     {
         return is_string($SessionID) && in_array($SessionID, $this->getLiveSessions(), true);
-    }
-
-    //Ältere Versionen von Symcon können den Stream nicht an die Kachel weitergeben
-    private function canPlayLive()
-    {
-        return function_exists('IPS_ConnectMediaStreamEx');
     }
 
     private function updateImage($Content, $Initial)
@@ -983,7 +977,6 @@ class InstarTile extends InstarConnection
             'interval'    => $this->ReadPropertyInteger('Interval'),
             'id'          => $this->InstanceID,
             'stream'      => $this->getStreamID(),
-            'canLive'     => $this->canPlayLive(),
         ];
     }
 

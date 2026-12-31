@@ -107,7 +107,7 @@ abstract class InstarConnection extends IPSModule
         if (IPS_GetInstance($ServerID)['ModuleInfo']['ModuleID'] == self::MQTT_CLIENT) {
             return $this->getRetainedMessagesFromBroker($ServerID, $Topics);
         }
-        if (!function_exists('MQTT_GetRetainedMessage') || IPS_GetInstance($ServerID)['ModuleInfo']['ModuleID'] != self::MQTT_SERVER) {
+        if (IPS_GetInstance($ServerID)['ModuleInfo']['ModuleID'] != self::MQTT_SERVER) {
             return [];
         }
 
