@@ -34,7 +34,7 @@ class Configurator extends IPSModule
         $this->SetReceiveDataFilter('instar');
     }
 
-    public function addCam($Host, $Username, $Password)
+    public function addCam(string $Host, string $Username, string $Password): void
     {
         $Host = trim($Host);
         if ($Host == '') {
@@ -106,7 +106,7 @@ class Configurator extends IPSModule
         return json_encode($Form);
     }
 
-    public function deleteCam($selectedItem)
+    public function deleteCam(string $selectedItem): void
     {
         $cams = $this->getSavedCams();
         unset($cams[$selectedItem]);

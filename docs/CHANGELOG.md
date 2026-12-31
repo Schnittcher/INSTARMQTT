@@ -48,6 +48,7 @@
 - Ein umbenannter Kamera-Stream wird nicht mehr doppelt angelegt.
 - Benutzernamen und Passwörter mit Sonderzeichen funktionieren im Konfigurator und im Stream. Achtung: Wer Sonderzeichen bisher selbst kodiert eingetragen hat (zum Beispiel %23 statt #), muss das Passwort jetzt normal eintragen.
 - Der Konfigurator schreibt keine Testausgaben mehr ins Log.
+- Konfigurator: Beim Start von Symcon erscheinen keine Warnungen zu fehlenden Typangaben mehr.
 - Pluszeichen in Texten, zum Beispiel im Kameranamen, werden richtig an die Kamera übertragen.
 - Umlaute in Namen werden beim Einlesen gespeicherter Werte richtig angezeigt.
 - Fehlende Übersetzungen ergänzt.
