@@ -122,11 +122,10 @@ class InstarBaseModule extends InstarConnection
         return json_encode($Form);
     }
 
+    //Füllt nur das geöffnete Formular, übernehmen muss der Benutzer die Änderung selbst
     public function resetVariables()
     {
-        IPS_SetProperty($this->InstanceID, 'Variables', json_encode($this->getDefaultRows()));
-        IPS_ApplyChanges($this->InstanceID);
-        return;
+        $this->UpdateFormField('Variables', 'values', json_encode($this->getTreeValues($this->getDefaultRows())));
     }
 
     public function RequestAction($Ident, $Value)
@@ -139,7 +138,7 @@ class InstarBaseModule extends InstarConnection
                 echo $Count > 0 ? sprintf($this->Translate('%d values read.'), $Count) : $this->Translate('No values found. The camera has not sent any data yet or is not connected.');
                 return;
             case 'FormDefaults':
-                $this->UpdateFormField('Variables', 'values', json_encode($this->getTreeValues($this->getDefaultRows())));
+                $this->resetVariables();
                 return;
         }
 

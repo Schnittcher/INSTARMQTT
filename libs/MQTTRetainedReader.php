@@ -75,7 +75,7 @@ trait MQTTRetainedReader
                 $LastData = microtime(true);
             }
             while (($Packet = $this->decodeMQTTPacket($Buffer)) !== null) {
-                [$Header, $Body] = $Packet;
+                [$Header, $Body, $Buffer] = $Packet;
                 switch ($Header >> 4) {
                     case 2: //CONNACK
                         if (strlen($Body) < 2 || ord($Body[1]) != 0) {
@@ -124,8 +124,8 @@ trait MQTTRetainedReader
         return chr($Header) . $Encoded . $Body;
     }
 
-    //Entnimmt dem Puffer das nächste vollständige Paket
-    private function decodeMQTTPacket(&$Buffer)
+    //Liefert das nächste vollständige Paket und den Rest des Puffers
+    private function decodeMQTTPacket($Buffer)
     {
         $Length = 0;
         $Position = 1;
@@ -140,8 +140,6 @@ trait MQTTRetainedReader
         if (strlen($Buffer) < $Position + $Length) {
             return null;
         }
-        $Packet = [ord($Buffer[0]), substr($Buffer, $Position, $Length)];
-        $Buffer = substr($Buffer, $Position + $Length);
-        return $Packet;
+        return [ord($Buffer[0]), substr($Buffer, $Position, $Length), substr($Buffer, $Position + $Length)];
     }
 }

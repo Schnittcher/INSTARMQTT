@@ -10,6 +10,7 @@
 - INSTAR Kachel: Lautstärke, Bild bei Tag und Nacht und die Anzeige von Name und Uhrzeit einstellen.
 - Alle Variablen verwenden die neuen Darstellungen von Symcon mit passenden Symbolen. Achtung: Das Aussehen ändert sich auch bei bestehenden Instanzen. Die alten Profile "INSTAR.*" werden vom Modul nicht mehr verwendet.
 - Die Formulare sind übersichtlicher, die Variablen sind nach Themen gruppiert. Werte lassen sich neu einlesen, die Auswahl lässt sich zurücksetzen.
+- Achtung: Die Funktion INSTAR_resetVariables füllt nur noch das geöffnete Formular. Die Änderung muss dort übernommen werden.
 - Alarm: Bei neuen Instanzen sind nur noch die wichtigsten Variablen aktiv.
 - Konfigurator: Kameras, die ihre Daten an den MQTT Server von Symcon senden, werden automatisch erkannt.
 - Konfigurator: Zugangsdaten einer Kamera lassen sich durch erneutes Hinzufügen ändern.
