@@ -1,67 +1,31 @@
 # Multimedia
-Beschreibung des Moduls.
-
+   Die Multimedia Instanz dient dazu, Ton, Bild und Video der Kamera einzustellen.
 ### Inhaltsverzeichnis
 
-1. [Funktionsumfang](#1-funktionsumfang)
-2. [Voraussetzungen](#2-voraussetzungen)
-3. [Software-Installation](#3-software-installation)
-4. [Einrichten der Instanzen in IP-Symcon](#4-einrichten-der-instanzen-in-ip-symcon)
-5. [Statusvariablen und Profile](#5-statusvariablen-und-profile)
-6. [WebFront](#6-webfront)
-7. [PHP-Befehlsreferenz](#7-php-befehlsreferenz)
+- [Multimedia](#multimedia)
+    - [Inhaltsverzeichnis](#inhaltsverzeichnis)
+  - [1. Konfiguration](#1-konfiguration)
+  - [2. Variablen](#2-variablen)
 
-### 1. Funktionsumfang
+## 1. Konfiguration
 
-*
+Feld | Beschreibung
+------------ | ----------------
+MQTT Topic Präfix | Wird über den Konfigurator gefüllt.
+MQTT Client ID      | Wird über den Konfigurator gefüllt.
+Variablen      | Unter "Aktiv" wird festgelegt, welche Variablen angelegt werden. Die Liste ist nach Themen gruppiert. Meldet die Kamera eine Funktion nicht, steht das unter "Hinweis" und die Variable wird nicht angelegt.
+Werte neu einlesen | Übernimmt die aktuellen Werte der Kamera.
+Auf Standard zurücksetzen | Setzt die Auswahl der Variablen auf die Vorgabe zurück.
 
-### 2. Voraussetzungen
+## 2. Variablen
 
-- IP-Symcon ab Version 6.0
+Variable | Bedeutung
+------------ | ----------------
+Lautsprecher, Mikrofon | Schaltet den Ton ein oder aus und stellt die Lautstärke ein.
+Bildmodus | Verwendet die Bildeinstellungen für Tag oder Nacht oder wechselt automatisch.
+Nachtbild aktiv | Zeigt an, ob die Kamera gerade die Einstellungen für die Nacht verwendet.
+Bild ... | Helligkeit, Sättigung, Kontrast, Schärfe, Spiegelung und WDR. Bei neueren Kameras gelten diese Werte für den Tag.
+Name und Uhrzeit im Bild anzeigen | Blendet den Namen oder die Uhrzeit im Bild ein.
+Privatbereich 1 bis 4 | Verdeckt den Bereich im Bild. Lage und Größe werden in der Weboberfläche der Kamera festgelegt.
 
-### 3. Software-Installation
-
-* Über den Module Store das 'Multimedia'-Modul installieren.
-* Alternativ über das Module Control folgende URL hinzufügen
-
-### 4. Einrichten der Instanzen in IP-Symcon
-
- Unter 'Instanz hinzufügen' kann das 'Multimedia'-Modul mithilfe des Schnellfilters gefunden werden.  
-	- Weitere Informationen zum Hinzufügen von Instanzen in der [Dokumentation der Instanzen](https://www.symcon.de/service/dokumentation/konzepte/instanzen/#Instanz_hinzufügen)
-
-__Konfigurationsseite__:
-
-Name     | Beschreibung
--------- | ------------------
-         |
-         |
-
-### 5. Statusvariablen und Profile
-
-Die Statusvariablen/Kategorien werden automatisch angelegt. Das Löschen einzelner kann zu Fehlfunktionen führen.
-
-#### Statusvariablen
-
-Name   | Typ     | Beschreibung
------- | ------- | ------------
-       |         |
-       |         |
-
-#### Profile
-
-Name   | Typ
------- | -------
-       |
-       |
-
-### 6. WebFront
-
-Die Funktionalität, die das Modul im WebFront bietet.
-
-### 7. PHP-Befehlsreferenz
-
-`boolean INSTAR_BeispielFunktion(integer $InstanzID);`
-Erklärung der Funktion.
-
-Beispiel:
-`INSTAR_BeispielFunktion(12345);`
+Weitere Einstellungen sind in der Liste enthalten und können dort aktiviert werden, zum Beispiel die Bildeinstellungen für die Nacht ("Nachtbild ..."), Bitrate und Bildrate der drei Videoströme, die Verzerrungskorrektur und die Privatbereiche 5 bis 8.

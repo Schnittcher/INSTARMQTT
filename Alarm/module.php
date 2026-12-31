@@ -5,78 +5,107 @@ require_once __DIR__ . '/../libs/InstarBaseModule.php';
 
 class Alarm extends InstarBaseModule
 {
-    const SUBTOPIC = 'alarm';
+    public const SUBTOPIC = 'alarm';
 
     public static $Variables = [
+        'AlarmActive'        => ['Alarm active', VARIABLETYPE_BOOLEAN, ['Alarm', 'siren-on'], false, true, ''],
+        'AlarmLastTrigger'   => ['Last trigger', VARIABLETYPE_STRING, ['Text', 'bell'], false, true, ''],
+        'AlarmLastTime'      => ['Last alarm', VARIABLETYPE_INTEGER, ['DateTime', 'clock'], false, true, ''],
+        'AlarmActionsEnable' => ['Alarm enable', VARIABLETYPE_BOOLEAN, ['Switch', 'siren'], true, true, 'actions/enable'],
+        'AlarmMute'          => ['Mute alarm', VARIABLETYPE_INTEGER, ['Mute', 'bell-slash'], true, true, 'actions/mute/state/active'],
+        //Einzelne Bits der Summenwerte, der siebte Eintrag ist die Bitmaske
+        'AlarmTriggerArea1'                  => ['Trigger Area 1', VARIABLETYPE_BOOLEAN, ['Trigger', 'person-running'], false, true, 'triggered/triggers', 1],
+        'AlarmTriggerArea2'                  => ['Trigger Area 2', VARIABLETYPE_BOOLEAN, ['Trigger', 'person-running'], false, true, 'triggered/triggers', 2],
+        'AlarmTriggerArea3'                  => ['Trigger Area 3', VARIABLETYPE_BOOLEAN, ['Trigger', 'person-running'], false, true, 'triggered/triggers', 4],
+        'AlarmTriggerArea4'                  => ['Trigger Area 4', VARIABLETYPE_BOOLEAN, ['Trigger', 'person-running'], false, true, 'triggered/triggers', 8],
+        'AlarmTriggerArea5'                  => ['Trigger Area 5', VARIABLETYPE_BOOLEAN, ['Trigger', 'person-running'], false, false, 'triggered/triggers', 256],
+        'AlarmTriggerArea6'                  => ['Trigger Area 6', VARIABLETYPE_BOOLEAN, ['Trigger', 'person-running'], false, false, 'triggered/triggers', 512],
+        'AlarmTriggerArea7'                  => ['Trigger Area 7', VARIABLETYPE_BOOLEAN, ['Trigger', 'person-running'], false, false, 'triggered/triggers', 1024],
+        'AlarmTriggerArea8'                  => ['Trigger Area 8', VARIABLETYPE_BOOLEAN, ['Trigger', 'person-running'], false, false, 'triggered/triggers', 2048],
+        'AlarmTriggerPIR'                    => ['Trigger PIR', VARIABLETYPE_BOOLEAN, ['Trigger', 'sensor'], false, false, 'triggered/triggers', 16],
+        'AlarmTriggerInput'                  => ['Trigger Input', VARIABLETYPE_BOOLEAN, ['Trigger', 'plug'], false, false, 'triggered/triggers', 32],
+        'AlarmTriggerAudio'                  => ['Trigger Audio', VARIABLETYPE_BOOLEAN, ['Trigger', 'ear-listen'], false, false, 'triggered/triggers', 64],
+        'AlarmTriggerManual'                 => ['Trigger Manual', VARIABLETYPE_BOOLEAN, ['Trigger', 'hand-pointer'], false, false, 'triggered/triggers', 128],
+        'AlarmObjectPerson'                  => ['Object Person', VARIABLETYPE_BOOLEAN, ['Detected', 'person'], false, false, 'triggered/object', 1],
+        'AlarmObjectVehicle'                 => ['Object Vehicle', VARIABLETYPE_BOOLEAN, ['Detected', 'car'], false, false, 'triggered/object', 2],
+        'AlarmObjectAnimal'                  => ['Object Animal', VARIABLETYPE_BOOLEAN, ['Detected', 'paw'], false, false, 'triggered/object', 4],
         //'AlarmPushAlarm'                     => ['Push Alarm', VARIABLETYPE_INTEGER, '', true, true, 'pushalarm'],
-        'AlarmTriggered'                     => ['Triggered', VARIABLETYPE_INTEGER, 'INSTAR.AlarmTriggered', true, true, 'triggered'],
-        'AlarmTriggeredTriggers'             => ['Triggered Triggers', VARIABLETYPE_INTEGER, 'INSTAR.AlarmTriggeredTriggers', true, true, 'triggered/triggers'],
-        'AlarmTriggeredObject'               => ['Triggered Object', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'triggered/object'],
-        //'AlarmActionsStressAlarmEnable'      => ['Actions Stress Alarm Enable', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'actions/stressalarm/enable'],
+        'AlarmTriggered'                => ['Triggered', VARIABLETYPE_INTEGER, ['Number', 'list'], false, false, 'triggered'],
+        'AlarmTriggeredTriggers'        => ['Triggered Triggers', VARIABLETYPE_INTEGER, ['Triggers', 'list'], false, false, 'triggered/triggers'],
+        'AlarmTriggeredObject'          => ['Triggered Object', VARIABLETYPE_BOOLEAN, ['Detected', 'list'], false, false, 'triggered/object'],
+        'AlarmActionsStressAlarmEnable' => ['Stress alarm enable', VARIABLETYPE_BOOLEAN, ['Switch', 'siren-on'], true, false, 'actions/stressalarm/enable'],
         //'AlarmActionsEnable'                 => ['Alarm enable', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'actions/enable'],
-        //'AlarmActionsEMailEnable'            => ['Actions E-Mail Enable', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'actions/email/enable'],
+        'AlarmActionsEMailEnable' => ['E-Mail on alarm', VARIABLETYPE_BOOLEAN, ['Switch', 'envelope'], true, false, 'actions/email/enable'],
         //'AlarmActionsEMailInterval'          => ['Actions E-Mail Interval', VARIABLETYPE_INTEGER, 'INSTAR.AlarmActionsInterval', true, true, 'actions/email/interval'],
         //'AlarmActionsEMailSnapCount'         => ['Actions E-Mail Snap Count', VARIABLETYPE_INTEGER, 'INSTAR.AlarmActionsEMailSnapCount', true, true, 'actions/email/snapcount'],
-        //'AlarmActionsSDSnapshotEnable'       => ['Actions SD Snapshot Enable', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'actions/sd/snapshot/enable'],
+        'AlarmActionsSDSnapshotEnable' => ['SD card snapshot on alarm', VARIABLETYPE_BOOLEAN, ['Switch', 'house'], true, false, 'actions/sd/snapshot/enable'],
         //'AlarmActionsSDSnapshotCount'        => ['Actions SD Snapshot Count', VARIABLETYPE_INTEGER, 'INSTAR.AlarmActionsSnapshotCount', true, true, 'actions/sd/snapshot/count'],
         //'AlarmActionsSDSnapshotInterval'     => ['Actions SD Snapshot Interval', VARIABLETYPE_INTEGER, 'INSTAR.AlarmActionsInterval', true, true, 'actions/sd/snapshot/interval'],
-        //'AlarmActionsSDVideoEnable'          => ['Actions SD Video Enable', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'actions/sd/video/enable'],
+        'AlarmActionsSDVideoEnable' => ['SD card video on alarm', VARIABLETYPE_BOOLEAN, ['Switch', 'house'], true, false, 'actions/sd/video/enable'],
         //'AlarmActionsSDVideoInterval'        => ['Actions SD Video Interval', VARIABLETYPE_INTEGER, 'INSTAR.AlarmActionsInterval', true, true, 'actions/sd/video/interval'],
-        //'AlarmActionsFTPSnapshotEnable'      => ['Actions FTP Snapshot Enable', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'actions/ftp/snapshot/enable'],
+        'AlarmActionsFTPSnapshotEnable' => ['FTP snapshot on alarm', VARIABLETYPE_BOOLEAN, ['Switch', 'server'], true, false, 'actions/ftp/snapshot/enable'],
         //'AlarmActionsFTPSnapshotInterval'    => ['Actions FTP Snapshot Interval', VARIABLETYPE_INTEGER, 'INSTAR.AlarmActionsInterval', true, true, 'actions/ftp/snapshot/interval'],
         //'AlarmActionsFTPSnapshotCount'       => ['Actions FTP Snapshot Count', VARIABLETYPE_INTEGER, '', true, true, 'actions/ftp/snapshot/count'],
-        //'AlarmActionsFTPVideoEnable'         => ['Actions FTP Video Enable', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'actions/ftp/video/enable'],
+        'AlarmActionsFTPVideoEnable' => ['FTP video on alarm', VARIABLETYPE_BOOLEAN, ['Switch', 'server'], true, false, 'actions/ftp/video/enable'],
         //'AlarmActionsFTPVideoInterval'       => ['Actions FTP Video Interval', VARIABLETYPE_INTEGER, 'INSTAR.AlarmActionsInterval', true, true, 'actions/ftp/video/interval'],
-        //'AlarmActionsRecordingResolution'    => ['Actions Recording Resolution', VARIABLETYPE_STRING, 'INSTAR.AlarmActionsResolution', true, true, 'actions/recording/resolution'],
-        //'AlarmActionsRecordingDuration'      => ['Actions Recording Duration', VARIABLETYPE_STRING, 'INSTAR.AlarmActionsRecordingDuration', true, true, 'actions/recording/duration'],
-        //'AlarmActionsSnapshotResolution'     => ['Actions Snapshot Resolution', VARIABLETYPE_STRING, 'INSTAR.AlarmActionsResolution', true, true, 'actions/snapshot/resolution'],
-        'AlarmActionsPIREnable'              => ['PIR enable', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'actions/pir/enable'],
-        //'AlarmActionsPIRLink'                => ['Actions PIR Link', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'actions/pir/link'],
-        //'AlarmActionsPIRNightvision'         => ['Actions PIR Nightvision', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'actions/pir/nightvision'],
-        'AlarmActionsInputEnable'            => ['Input enable', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'actions/input/enable'],
+        'AlarmActionsRecordingResolution'    => ['Alarm video resolution', VARIABLETYPE_STRING, ['Resolution', 'video'], true, false, 'actions/recording/resolution'],
+        'AlarmActionsRecordingDuration'      => ['Alarm video duration', VARIABLETYPE_STRING, ['RecordingDuration', 'video'], true, false, 'actions/recording/duration'],
+        'AlarmActionsSnapshotResolution'     => ['Alarm snapshot resolution', VARIABLETYPE_STRING, ['Resolution', 'camera'], true, false, 'actions/snapshot/resolution'],
+        'AlarmActionsPIREnable'              => ['PIR enable', VARIABLETYPE_BOOLEAN, ['Switch', 'sensor'], true, false, 'actions/pir/enable'],
+        'AlarmActionsPIRLink'                => ['PIR and area required', VARIABLETYPE_BOOLEAN, ['Switch', 'sensor'], true, false, 'actions/pir/link'],
+        'AlarmActionsPIRNightvision'         => ['Night vision on PIR alarm', VARIABLETYPE_BOOLEAN, ['Switch', 'sensor'], true, false, 'actions/pir/nightvision/enable'],
+        'AlarmActionsInputEnable'            => ['Input enable', VARIABLETYPE_BOOLEAN, ['Switch', 'plug'], true, false, 'actions/input/enable'],
         //'AlarmActionsInputMode'              => ['Actions Input Mode', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'actions/input/mode'],
-        //'AlarmActionsInputLinkIO'            => ['Actions Link IO', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'actions/input/linkio'],
-        //'AlarmActionsRealyEnable'            => ['Actions Relay Enable', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'actions/relay/enable'],
+        'AlarmActionsInputLinkIO' => ['Input and area required', VARIABLETYPE_BOOLEAN, ['Switch', 'plug'], true, false, 'actions/input/linkio'],
+        'AlarmActionsRealyEnable' => ['Relay on alarm', VARIABLETYPE_BOOLEAN, ['Switch', 'toggle-on'], true, false, 'actions/relay/enable'],
         //'AlarmActionsRealyTime'              => ['Actions Relay Time', VARIABLETYPE_INTEGER, '', true, true, 'actions/relay/time'],
         //'AlarmActionsAlarmsignalCooldown'    => ['Actions Alarmsignal Cooldown', VARIABLETYPE_STRING, 'INSTAR.AlarmActionsAlarmsignalCooldown', true, true, 'actions/alarmsignal/cooldown'],
-        //'AlarmActionsAutodetectionEnable'    => ['Actions Autodetection Enable', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'actions/audiodetection/enable'],
-        //'AlarmActionsAutodetectionThreshold' => ['Actions Autodetection Threshold', VARIABLETYPE_INTEGER, '~Intensity.100', true, true, 'actions/audiodetection/threshold'],
-        //'AlarmActionsCloudEnable'            => ['Actions Cloud Enable', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'actions/cloud/enable'],
-        'AlarmActionsObjectsEnable'          => ['Objects Enable', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'actions/objects/enable'],
+        'AlarmActionsAutodetectionEnable'    => ['Audio detection enable', VARIABLETYPE_BOOLEAN, ['Switch', 'ear-listen'], true, false, 'actions/audiodetection/enable'],
+        'AlarmActionsAutodetectionThreshold' => ['Audio detection threshold', VARIABLETYPE_INTEGER, ['AudioThreshold', 'ear-listen'], true, false, 'actions/audiodetection/threshold'],
+        'AlarmActionsCloudEnable'            => ['Cloud recording on alarm', VARIABLETYPE_BOOLEAN, ['Switch', 'cloud'], true, false, 'actions/cloud/enable'],
+        'AlarmActionsObjectsEnable'          => ['Objects Enable', VARIABLETYPE_BOOLEAN, ['Switch', 'object-group'], true, false, 'actions/objects/enable'],
         //'AlarmActionsObjectsThreshold'       => ['Actions Objects Threshold', VARIABLETYPE_INTEGER, '~Intensity.100', true, true, 'actions/objects/threshold'],
-        'AlarmActionsObjectsLinkPerson'      => ['Objects Link Person', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'actions/objects/link/person'],
-        'AlarmActionsObjectsLinkVehicle'     => ['Objects Link Vehicle', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'actions/objects/link/vehicle'],
-        'AlarmActionsObjectsLinkAnimal'      => ['Objects Link Animal', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'actions/objects/link/animal'],
+        'AlarmActionsObjectsLinkPerson'      => ['Objects Link Person', VARIABLETYPE_BOOLEAN, ['Switch', 'person'], true, false, 'actions/objects/link/person'],
+        'AlarmActionsObjectsLinkVehicle'     => ['Objects Link Vehicle', VARIABLETYPE_BOOLEAN, ['Switch', 'car'], true, false, 'actions/objects/link/vehicle'],
+        'AlarmActionsObjectsLinkAnimal'      => ['Objects Link Animal', VARIABLETYPE_BOOLEAN, ['Switch', 'paw'], true, false, 'actions/objects/link/animal'],
         //	alarm/actions/objects/poll/x
         //  alarm/actions/objects/poll/y
         //  alarm/actions/objects/poll/w
         //  alarm/actions/objects/poll/h
         //  alarm/actions/objects/poll/moving
-        'AlarmAreasRedEnable'         => ['Areas Red Enable', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'areas/red/enable'],
-        'AlarmAreasRedSensitivity'    => ['Areas Red Sensitivity', VARIABLETYPE_INTEGER, '~Intensity.100', true, true, 'areas/red/sensitivity'],
+        'AlarmAreasRedEnable'         => ['Areas Red Enable', VARIABLETYPE_BOOLEAN, ['Switch', 'vector-square'], true, false, 'areas/red/enable'],
+        'AlarmAreasRedSensitivity'    => ['Areas Red Sensitivity', VARIABLETYPE_INTEGER, ['Percent', 'gauge'], true, false, 'areas/red/sensitivity'],
         //'AlarmAreasRedXOrigin'        => ['Areas Red X Origin', VARIABLETYPE_INTEGER, 'INSTAR.AlarmAreasXOrigin', true, true, 'areas/red/xorigin'],
         //'AlarmAreasRedYOrigin'        => ['Areas Red Y Origin', VARIABLETYPE_INTEGER, 'INSTAR.AlarmAreasYOrigin', true, true, 'areas/red/yorigin'],
         //'AlarmAreasRedHeight'         => ['Areas Red Height', VARIABLETYPE_INTEGER, 'INSTAR.AlarmAreasHeight', true, true, 'areas/red/height'],
         //'AlarmAreasRedWidth'          => ['Areas Red Width', VARIABLETYPE_INTEGER, 'INSTAR.AlarmAreasWidth', true, true, 'areas/red/width'],
-        'AlarmAreasBlueEnable'        => ['Areas Blue Enable', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'areas/blue/enable'],
-        'AlarmAreasBlueSensitivity'   => ['Areas Blue Sensitivity', VARIABLETYPE_INTEGER, '~Intensity.100', true, true, 'areas/blue/sensitivity'],
+        'AlarmAreasBlueEnable'        => ['Areas Blue Enable', VARIABLETYPE_BOOLEAN, ['Switch', 'vector-square'], true, false, 'areas/blue/enable'],
+        'AlarmAreasBlueSensitivity'   => ['Areas Blue Sensitivity', VARIABLETYPE_INTEGER, ['Percent', 'gauge'], true, false, 'areas/blue/sensitivity'],
         //'AlarmAreasBlueXOrigin'       => ['Areas Blue X Origin', VARIABLETYPE_INTEGER, 'INSTAR.AlarmAreasXOrigin', true, true, 'areas/blue/xorigin'],
         //'AlarmAreasBlueYOrigin'       => ['Areas Blue Y Origin', VARIABLETYPE_INTEGER, 'INSTAR.AlarmAreasYOrigin', true, true, 'areas/blue/yorigin'],
         //'AlarmAreasBlueHeight'        => ['Areas Blue Height', VARIABLETYPE_INTEGER, 'INSTAR.AlarmAreasHeight', true, true, 'areas/blue/height'],
         //'AlarmAreasBlueWidth'         => ['Areas Blue Width', VARIABLETYPE_INTEGER, 'INSTAR.AlarmAreasWidth', true, true, 'areas/blue/width'],
-        'AlarmAreasGreenEnable'       => ['Areas Green Enable', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'areas/green/enable'],
-        'AlarmAreasGreenSensitivity'  => ['Areas Green Sensitivity', VARIABLETYPE_INTEGER, '~Intensity.100', true, true, 'areas/green/sensitivity'],
+        'AlarmAreasGreenEnable'       => ['Areas Green Enable', VARIABLETYPE_BOOLEAN, ['Switch', 'vector-square'], true, false, 'areas/green/enable'],
+        'AlarmAreasGreenSensitivity'  => ['Areas Green Sensitivity', VARIABLETYPE_INTEGER, ['Percent', 'gauge'], true, false, 'areas/green/sensitivity'],
         //'AlarmAreasGreenXOrigin'      => ['Areas Green X Origin', VARIABLETYPE_INTEGER, 'INSTAR.AlarmAreasXOrigin', true, true, 'areas/green/xorigin'],
         //'AlarmAreasGreenYOrigin'      => ['Areas Green Y Origin', VARIABLETYPE_INTEGER, 'INSTAR.AlarmAreasYOrigin', true, true, 'areas/green/yorigin'],
         //'AlarmAreasGreenHeight'       => ['Areas Green Height', VARIABLETYPE_INTEGER, 'INSTAR.AlarmAreasHeight', true, true, 'areas/green/height'],
         //'AlarmAreasGreenWidth'        => ['Areas Green Width', VARIABLETYPE_INTEGER, 'INSTAR.AlarmAreasWidth', true, true, 'areas/green/width'],
-        'AlarmAreasYellowEnable'      => ['Areas Yellow Enable', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'areas/yellow/enable'],
-        'AlarmAreasYellowSensitivity' => ['Areas Yellow Sensitivity', VARIABLETYPE_INTEGER, '~Intensity.100', true, true, 'areas/yellow/sensitivity'],
+        'AlarmAreasYellowEnable'       => ['Areas Yellow Enable', VARIABLETYPE_BOOLEAN, ['Switch', 'vector-square'], true, false, 'areas/yellow/enable'],
+        'AlarmAreasYellowSensitivity'  => ['Areas Yellow Sensitivity', VARIABLETYPE_INTEGER, ['Percent', 'gauge'], true, false, 'areas/yellow/sensitivity'],
+        'AlarmAreasCyanEnable'         => ['Areas Cyan Enable', VARIABLETYPE_BOOLEAN, ['Switch', 'vector-square'], true, false, 'areas/cyan/enable'],
+        'AlarmAreasCyanSensitivity'    => ['Areas Cyan Sensitivity', VARIABLETYPE_INTEGER, ['Percent', 'gauge'], true, false, 'areas/cyan/sensitivity'],
+        'AlarmAreasMagentaEnable'      => ['Areas Magenta Enable', VARIABLETYPE_BOOLEAN, ['Switch', 'vector-square'], true, false, 'areas/magenta/enable'],
+        'AlarmAreasMagentaSensitivity' => ['Areas Magenta Sensitivity', VARIABLETYPE_INTEGER, ['Percent', 'gauge'], true, false, 'areas/magenta/sensitivity'],
+        'AlarmAreasBrownEnable'        => ['Areas Brown Enable', VARIABLETYPE_BOOLEAN, ['Switch', 'vector-square'], true, false, 'areas/brown/enable'],
+        'AlarmAreasBrownSensitivity'   => ['Areas Brown Sensitivity', VARIABLETYPE_INTEGER, ['Percent', 'gauge'], true, false, 'areas/brown/sensitivity'],
+        'AlarmAreasVioletEnable'       => ['Areas Violet Enable', VARIABLETYPE_BOOLEAN, ['Switch', 'vector-square'], true, false, 'areas/violet/enable'],
+        'AlarmAreasVioletSensitivity'  => ['Areas Violet Sensitivity', VARIABLETYPE_INTEGER, ['Percent', 'gauge'], true, false, 'areas/violet/sensitivity'],
         //'AlarmAreasYellowXOrigin'     => ['Areas Yellow X Origin', VARIABLETYPE_INTEGER, 'INSTAR.AlarmAreasXOrigin', true, true, 'areas/yellow/xorigin'],
         //'AlarmAreasYellowYOrigin'     => ['Areas Yellow Y Origin', VARIABLETYPE_INTEGER, 'INSTAR.AlarmAreasYOrigin', true, true, 'areas/yellow/yorigin'],
         //'AlarmAreasYellowHeight'      => ['Areas Yellow Height', VARIABLETYPE_INTEGER, 'INSTAR.AlarmAreasHeight', true, true, 'areas/yellow/height'],
         //'AlarmAreasYellowWidth'       => ['Areas Yellow Width', VARIABLETYPE_INTEGER, 'INSTAR.AlarmAreasWidth', true, true, 'areas/yellow/width'],
-        //'AlarmAreasScheduleEnable'    => ['Areas Schedule Enable', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'areas/schedule/enable'],
+        'AlarmAreasScheduleEnable' => ['Area schedule enable', VARIABLETYPE_BOOLEAN, ['Switch', 'calendar-days'], true, false, 'areas/schedule/enable'],
         //'AlarmAreasScheduleDay'       => ['Areas Schedule Day', VARIABLETYPE_INTEGER, '', true, true, 'areas/schedule/day'],
         //'AlarmAreasScheduleNIght'     => ['Areas Schedule Night', VARIABLETYPE_INTEGER, '', true, true, 'areas/schedule/night'],
         //TODO Schedule Wochenplan?
@@ -115,138 +144,110 @@ class Alarm extends InstarBaseModule
         alarm/schedule/audio/thursday	{"val":"NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN"} - {"val":"PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP"}
         alarm/schedule/audio/friday	{"val":"NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN"} - {"val":"PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP"}
         alarm/schedule/audio/saturday	{"val":"NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN"} - {"val":"PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP"} */
-        'AlarmPushEnable'   => ['Push enable', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'push/enable'],
-        'AlarmPushInterval' => ['Push Interval', VARIABLETYPE_STRING, 'INSTAR.AlarmPushInterval', true, true, 'push/interval'],
+        'AlarmPushEnable'               => ['Push enable', VARIABLETYPE_BOOLEAN, ['Switch', 'mobile'], true, false, 'push/enable'],
+        'AlarmPushInterval'             => ['Push Interval', VARIABLETYPE_STRING, ['PushInterval', 'mobile'], true, false, 'push/interval'],
+        'AlarmObjectsThresholdPerson'   => ['Threshold Person', VARIABLETYPE_INTEGER, ['Percent', 'person'], true, false, 'actions/objects/persons/threshold'],
+        'AlarmObjectsThresholdVehicle'  => ['Threshold Vehicle', VARIABLETYPE_INTEGER, ['Percent', 'car'], true, false, 'actions/objects/vehicles/threshold'],
+        'AlarmObjectsThresholdAnimal'   => ['Threshold Animal', VARIABLETYPE_INTEGER, ['Percent', 'paw'], true, false, 'actions/objects/animals/threshold'],
+        'AlarmActionsAlarmsignalEnable' => ['Alarm signal enable', VARIABLETYPE_BOOLEAN, ['Switch', 'volume'], true, false, 'actions/alarmsignal/enable'],
+        'AlarmActionsAudioSensitivity'  => ['Audio detection sensitivity', VARIABLETYPE_INTEGER, ['Percent', 'ear-listen'], true, false, 'actions/audioalarmsensitivity'],
     ];
+
+    protected static $Presentations = [
+        'Alarm'      => ['PRESENTATION' => VARIABLE_PRESENTATION_VALUE_PRESENTATION, 'OPTIONS' => [0 => ['No alarm'], 1 => ['Alarm', 'siren-on', 0xFF0000]]],
+        'Trigger'    => ['PRESENTATION' => VARIABLE_PRESENTATION_VALUE_PRESENTATION, 'OPTIONS' => [0 => ['Idle'], 1 => ['Triggered', '', 0xFF0000]]],
+        'Detected'   => ['PRESENTATION' => VARIABLE_PRESENTATION_VALUE_PRESENTATION, 'OPTIONS' => [0 => ['Not detected'], 1 => ['Detected', '', 0xFF0000]]],
+        'Resolution' => ['PRESENTATION' => VARIABLE_PRESENTATION_ENUMERATION, 'OPTIONS' => [
+            11 => ['High'],
+            12 => ['Medium'],
+            13 => ['Low'],
+        ]],
+        'RecordingDuration' => ['PRESENTATION' => VARIABLE_PRESENTATION_ENUMERATION, 'OPTIONS' => [
+            15 => ['15 s'],
+            30 => ['30 s'],
+            45 => ['45 s'],
+            60 => ['60 s'],
+        ]],
+        'PushInterval' => ['PRESENTATION' => VARIABLE_PRESENTATION_ENUMERATION, 'OPTIONS' => [
+            5  => ['5 s'],
+            10 => ['10 s'],
+            15 => ['15 s'],
+            30 => ['30 s'],
+            45 => ['45 s'],
+            60 => ['60 s'],
+        ]],
+        //Die Optionen ergänzt getPresentation()
+        'AudioThreshold' => ['PRESENTATION' => VARIABLE_PRESENTATION_SLIDER, 'MIN' => 1, 'MAX' => 10, 'STEP_SIZE' => 1],
+        'Triggers'       => ['PRESENTATION' => VARIABLE_PRESENTATION_ENUMERATION, 'OPTIONS' => []],
+        'Mute'           => ['PRESENTATION' => VARIABLE_PRESENTATION_ENUMERATION, 'OPTIONS' => [
+            0     => ['Not muted'],
+            1     => ['Muted'],
+            300   => ['5 minutes'],
+            900   => ['15 minutes'],
+            1800  => ['30 minutes'],
+            3600  => ['1 hour'],
+            14400 => ['4 hours'],
+            43200 => ['12 hours'],
+        ]],
+    ];
+
+    protected static $Groups = [
+        'Alarm'            => '/^Alarm(Active|LastT|ActionsEnable|Mute)/',
+        'Triggers'         => '/^Alarm(Trigger|Object(Person|Vehicle|Animal))/',
+        'Object detection' => '/Objects/',
+        'Areas'            => '/^AlarmAreas/',
+        'Sensors'          => '/^AlarmActions(PIR|Input|Autodetection|Audio)/',
+        'Actions on alarm' => '//',
+    ];
+
+    //Ältere Kameras verwenden andere Topics und teilweise andere Werte
+    protected static $Legacy = [
+        'AlarmActionsEMailEnable'         => ['topics' => ['actions/email']],
+        'AlarmActionsSDSnapshotEnable'    => ['topics' => ['actions/snapshot2sd']],
+        'AlarmActionsSDVideoEnable'       => ['topics' => ['actions/video2sd']],
+        'AlarmActionsFTPSnapshotEnable'   => ['topics' => ['actions/snapshot2ftp']],
+        'AlarmActionsFTPVideoEnable'      => ['topics' => ['actions/video2ftp']],
+        'AlarmActionsRecordingDuration'   => ['topics' => ['actions/videolength']],
+        'AlarmActionsInputEnable'         => ['topics' => ['actions/alarmin']],
+        'AlarmActionsRealyEnable'         => ['topics' => ['actions/alarmout']],
+        'AlarmActionsAutodetectionEnable' => ['topics' => ['actions/audioalarm']],
+        'AlarmActionsAlarmsignalEnable'   => ['topics' => ['actions/alarmsignal']],
+        'AlarmAreasRedEnable'             => ['topics' => ['area1/enable']],
+        'AlarmAreasRedSensitivity'        => ['topics' => ['area1/sensitivity']],
+        'AlarmAreasBlueEnable'            => ['topics' => ['area2/enable']],
+        'AlarmAreasBlueSensitivity'       => ['topics' => ['area2/sensitivity']],
+        'AlarmAreasGreenEnable'           => ['topics' => ['area3/enable']],
+        'AlarmAreasGreenSensitivity'      => ['topics' => ['area3/sensitivity']],
+        'AlarmAreasYellowEnable'          => ['topics' => ['area4/enable']],
+        'AlarmAreasYellowSensitivity'     => ['topics' => ['area4/sensitivity']],
+    ];
+
+    protected static $SendTopics = [
+        'AlarmMute' => 'actions/mute/trigger',
+    ];
+
+    protected static $OnDemand = [
+        'AlarmMute',
+        'AlarmActionsAudioSensitivity',
+        'AlarmAreasCyanEnable', 'AlarmAreasCyanSensitivity',
+        'AlarmAreasMagentaEnable', 'AlarmAreasMagentaSensitivity',
+        'AlarmAreasBrownEnable', 'AlarmAreasBrownSensitivity',
+        'AlarmAreasVioletEnable', 'AlarmAreasVioletSensitivity',
+        'AlarmObjectsThresholdPerson', 'AlarmObjectsThresholdVehicle', 'AlarmObjectsThresholdAnimal',
+        'AlarmActionsPIRNightvision',
+    ];
+
+    protected static $ExtraTopics = [
+        'actions/mute/trigger',
+        'areas/red/name', 'areas/blue/name', 'areas/green/name', 'areas/yellow/name',
+        'areas/cyan/name', 'areas/magenta/name', 'areas/brown/name', 'areas/violet/name',
+    ];
+
     public function Create()
     {
-        if (!IPS_VariableProfileExists('INSTAR.AlarmTriggered')) {
-            $this->RegisterProfileInteger('INSTAR.AlarmTriggered', 'Information', '', '', 1, 10, 1);
-        }
-        if (!IPS_VariableProfileExists('INSTAR.AlarmActionsInterval')) {
-            $this->RegisterProfileInteger('INSTAR.AlarmActionsInterval', 'Information', '', '', 1, 3600, 1);
-        }
-        if (!IPS_VariableProfileExists('INSTAR.AlarmActionsEMailSnapCount')) {
-            $this->RegisterProfileInteger('INSTAR.AlarmActionsEMailSnapCount', 'Information', '', '', 1, 10, 1);
-        }
-        if (!IPS_VariableProfileExists('INSTAR.AlarmActionsSnapshotCount')) {
-            $this->RegisterProfileInteger('INSTAR.AlarmActionsSnapshotCount', 'Information', '', '', 1, 8, 1);
-        }
-        if (!IPS_VariableProfileExists('INSTAR.AlarmActionsResolution')) {
-            $this->RegisterProfileStringEx('INSTAR.AlarmActionsResolution', 'Information', '', '', [
-                [11, '11', '', 0x00FF00],
-                [12, '12', '', 0x00FF00],
-                [13, '13', '', 0x00FF00],
-            ]);
-        }
-        if (!IPS_VariableProfileExists('INSTAR.AlarmActionsRecordingDuration')) {
-            $this->RegisterProfileStringEx('INSTAR.AlarmActionsRecordingDuration', 'Clock', '', '', [
-                [15, '15', '', 0x00FF00],
-                [30, '30', '', 0x00FF00],
-                [45, '45', '', 0x00FF00],
-                [60, '60', '', 0x00FF00],
-            ]);
-        }
-        if (!IPS_VariableProfileExists('INSTAR.AlarmTriggeredTriggers')) {
-            $this->RegisterProfileIntegerEx('INSTAR.AlarmTriggeredTriggers', 'Information', '', '', [
-                [1, 'Area 1', '', 0x00FF00],
-                [2, 'Area 2', '', 0x00FF00],
-                [4, 'Area 3', '', 0x00FF00],
-                [8, 'Area 4', '', 0x00FF00],
-                [256, 'Area 5', '', 0x00FF00],
-                [512, 'Area 6', '', 0x00FF00],
-                [1024, 'Area 7', '', 0x00FF00],
-                [2048, 'Area 8', '', 0x00FF00],
-                [16, 'PIR Sensor', '', 0x00FF00],
-                [32, 'Alrm Input', '', 0x00FF00],
-                [64, 'Audio', '', 0x00FF00],
-                [128, 'Manual Trigger', '', 0x00FF00],
-                [17, 'Area 1 & PIR', '', 0x00FF00],
-                [18, 'Area 2 & PIR', '', 0x00FF00],
-                [20, 'Area 3 & PIR', '', 0x00FF00],
-                [24, 'Area 4 & PIR', '', 0x00FF00],
-                [272, 'Area 5 & PIR', '', 0x00FF00],
-                [528, 'Area 6 & PIR', '', 0x00FF00],
-                [1040, 'Area 7 & PIR', '', 0x00FF00],
-                [2064, 'Area 8 & PIR', '', 0x00FF00],
-                [33, 'Area 1 & Input', '', 0x00FF00],
-                [34, 'Area 2 & Input', '', 0x00FF00],
-                [36, 'Area 3 & Input', '', 0x00FF00],
-                [40, 'Area 4 & Input', '', 0x00FF00],
-                [288, 'Area 5 & Input', '', 0x00FF00],
-                [544, 'Area 6 & Input', '', 0x00FF00],
-                [1056, 'Area 7 & Input', '', 0x00FF00],
-                [2080, 'Area 8 & Input', '', 0x00FF00],
-                [65, 'Area 1 & Audio', '', 0x00FF00],
-                [66, 'Area 2 & Audio', '', 0x00FF00],
-                [68, 'Area 3 & Audio', '', 0x00FF00],
-                [72, 'Area 4 & Audio', '', 0x00FF00],
-                [320, 'Area 5 & Audio', '', 0x00FF00],
-                [567, 'Area 6 & Audio', '', 0x00FF00],
-                [1088, 'Area 7 & Audio', '', 0x00FF00],
-                [2112, 'Area 8 & Audio', '', 0x00FF00],
-                [3, 'Area 1 & 2', '', 0x00FF00],
-                [5, 'Area 1 & 3', '', 0x00FF00],
-                [9, 'Area 1 & 4', '', 0x00FF00],
-                [257, 'Area 1 & 5', '', 0x00FF00],
-                [513, 'Area 1 & 6', '', 0x00FF00],
-                [1025, 'Area 1 & 7', '', 0x00FF00],
-                [2049, 'Area 1 & 8', '', 0x00FF00],
-                [6, 'Area 2 & 3', '', 0x00FF00],
-                [10, 'Area 2 & 4', '', 0x00FF00],
-                [258, 'Area 2 & 5', '', 0x00FF00],
-                [514, 'Area 2 & 6', '', 0x00FF00],
-                [1026, 'Area 2 & 7', '', 0x00FF00],
-                [2050, 'Area 2 & 8', '', 0x00FF00],
-                [12, 'Area 3 & 4', '', 0x00FF00],
-                [260, 'Area 3 & 5', '', 0x00FF00],
-                [516, 'Area 3 & 6', '', 0x00FF00],
-                [1028, 'Area 3 & 7', '', 0x00FF00],
-                [2052, 'Area 3 & 8', '', 0x00FF00],
-                [264, 'Area 4 & 5', '', 0x00FF00],
-                [520, 'Area 4 & 6', '', 0x00FF00],
-                [1032, 'Area 4 & 7', '', 0x00FF00],
-                [2056, 'Area 4 & 8', '', 0x00FF00],
-                [768, 'Area 5 & 6', '', 0x00FF00],
-                [1280, 'Area 5 & 7', '', 0x00FF00],
-                [2304, 'Area 5 & 8', '', 0x00FF00],
-                [1536, 'Area 6 & ', '', 0x00FF00],
-                [2560, 'Area 6 & 8', '', 0x00FF00],
-                [3072, 'Area 7 & 8', '', 0x00FF00],
-                [15, 'Area 1,2,3,4', '', 0x00FF00],
-                [3840, 'Area 5,6,7,8', '', 0x00FF00],
-                [3075, 'Area 1,2,7,8', '', 0x00FF00],
-                [780, 'Area 3,4,5,6', '', 0x00FF00],
-            ]);
-        }
-
-        if (!IPS_VariableProfileExists('INSTAR.AlarmTriggeredTriggers')) {
-            $this->RegisterProfileStringEx('INSTAR.AlarmTriggeredTriggers', 'Information', '', '', [
-                [5, '5', '', 0x00FF00],
-                [60, '60', '', 0x00FF00],
-            ]);
-        }
-
-        if (!IPS_VariableProfileExists('INSTAR.AlarmAreasXOrigin')) {
-            $this->RegisterProfileInteger('INSTAR.AlarmAreasXOrigin', 'Information', '', '', 0, 1920, 1);
-        }
-        if (!IPS_VariableProfileExists('INSTAR.AlarmAreasYOrigin')) {
-            $this->RegisterProfileInteger('INSTAR.AlarmAreasYOrigin', 'Information', '', '', 0, 1080, 1);
-        }
-        if (!IPS_VariableProfileExists('INSTAR.AlarmAreasHeight')) {
-            $this->RegisterProfileInteger('INSTAR.AlarmAreasHeight', 'Information', '', '', 0, 1080, 1);
-        }
-        if (!IPS_VariableProfileExists('INSTAR.AlarmAreasWidth')) {
-            $this->RegisterProfileInteger('INSTAR.AlarmAreasWidth', 'Information', '', '', 0, 1920, 1);
-        }
-        if (!IPS_VariableProfileExists('INSTAR.AlarmPushInterval')) {
-            $this->RegisterProfileStringEx('INSTAR.AlarmPushInterval', 'Information', '', '', [
-                [5, '5', '', 0x00FF00],
-                [60, '60', '', 0x00FF00],
-            ]);
-        }
         //Never delete this line!
         parent::Create();
+        $this->RegisterAttributeString('AreaNames', '{}');
     }
 
     public function Destroy()
@@ -259,5 +260,81 @@ class Alarm extends InstarBaseModule
     {
         //Never delete this line!
         parent::ApplyChanges();
+    }
+
+    protected function convertValue($Ident, $Value)
+    {
+        if ($Ident != 'AlarmMute') {
+            return $Value;
+        }
+        //Den Zustand meldet die Kamera bis zu 10 Sekunden verspätet, kurz nach einem Befehl wird er ignoriert
+        if (time() - intval($this->GetBuffer('MuteTime')) < 20) {
+            return null;
+        }
+        if (!boolval($Value)) {
+            return 0;
+        }
+        //Die gewählte Dauer bleibt stehen, solange der Alarm stumm ist
+        return $this->getMuteValue() == 0 ? 1 : null;
+    }
+
+    protected function onStatus($Topic, $Value, $Initial)
+    {
+        if ($Topic == 'alarm/actions/mute/trigger') {
+            //Der gespeicherte Befehl gilt nur, wenn der Alarm noch stumm ist
+            if (!$Initial) {
+                $this->SetBuffer('MuteTime', strval(time()));
+                $this->SetValue('AlarmMute', intval($Value));
+            } elseif ($this->getMuteValue() == 1 && intval($Value) > 0) {
+                $this->SetValue('AlarmMute', intval($Value));
+            }
+        }
+        if (preg_match('~^alarm/areas/(\w+)/name$~', $Topic, $matches)) {
+            $Names = json_decode($this->ReadAttributeString('AreaNames'), true);
+            if (!array_key_exists($matches[1], $Names) || $Names[$matches[1]] !== strval($Value)) {
+                $Names[$matches[1]] = strval($Value);
+                $this->WriteAttributeString('AreaNames', json_encode($Names, JSON_FORCE_OBJECT));
+            }
+        }
+        if ($Topic == 'alarm/triggered/triggers') {
+            $Triggers = intval($Value);
+            if ($Triggers != 0) {
+                $this->SetValue('AlarmLastTrigger', $this->getTriggerText($Triggers, json_decode($this->ReadAttributeString('AreaNames'), true)));
+                //Während eines Alarms meldet die Kamera den Auslöser mehrfach
+                if (!$Initial && $this->GetBuffer('Active') != '1') {
+                    $this->SetValue('AlarmLastTime', time());
+                }
+            }
+            $this->SetBuffer('Active', $Triggers != 0 ? '1' : '0');
+            $this->SetValue('AlarmActive', $Triggers != 0);
+        }
+    }
+
+    protected function getPresentation($Ident)
+    {
+        $Presentation = parent::getPresentation($Ident);
+        if ($Ident == 'AlarmTriggeredTriggers') {
+            //Der Wert ist die Summe aller Auslöser, benannt werden einzelne Auslöser, alle Paare und mehrere Bereiche
+            $Bits = array_merge(array_keys(self::AREAS), array_keys(self::SENSORS));
+            $Values = [0, 15, 780, 3075, 3840];
+            foreach ($Bits as $First) {
+                foreach ($Bits as $Second) {
+                    $Values[] = $First | $Second;
+                }
+            }
+            $Values = array_unique($Values);
+            sort($Values);
+            $Options = [];
+            foreach ($Values as $Value) {
+                $Options[] = ['Value' => $Value, 'Caption' => $Value == 0 ? $this->Translate('No alarm') : $this->getTriggerText($Value, []), 'IconActive' => false, 'IconValue' => '', 'Color' => -1];
+            }
+            $Presentation['OPTIONS'] = json_encode($Options);
+        }
+        return $Presentation;
+    }
+
+    private function getMuteValue()
+    {
+        return @$this->GetIDForIdent('AlarmMute') ? $this->GetValue('AlarmMute') : 0;
     }
 }

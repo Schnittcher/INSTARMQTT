@@ -1,67 +1,29 @@
 # SmartHome
-Beschreibung des Moduls.
-
+   Die SmartHome Instanz dient dazu, die Anbindung der Kamera an andere Dienste zu schalten.
 ### Inhaltsverzeichnis
 
-1. [Funktionsumfang](#1-funktionsumfang)
-2. [Voraussetzungen](#2-voraussetzungen)
-3. [Software-Installation](#3-software-installation)
-4. [Einrichten der Instanzen in IP-Symcon](#4-einrichten-der-instanzen-in-ip-symcon)
-5. [Statusvariablen und Profile](#5-statusvariablen-und-profile)
-6. [WebFront](#6-webfront)
-7. [PHP-Befehlsreferenz](#7-php-befehlsreferenz)
+- [SmartHome](#smarthome)
+    - [Inhaltsverzeichnis](#inhaltsverzeichnis)
+  - [1. Konfiguration](#1-konfiguration)
+  - [2. Variablen](#2-variablen)
 
-### 1. Funktionsumfang
+## 1. Konfiguration
 
-*
+Feld | Beschreibung
+------------ | ----------------
+MQTT Topic Präfix | Wird über den Konfigurator gefüllt.
+MQTT Client ID      | Wird über den Konfigurator gefüllt.
+Variablen      | Unter "Aktiv" wird festgelegt, welche Variablen angelegt werden. Die Liste ist nach Themen gruppiert. Meldet die Kamera eine Funktion nicht, steht das unter "Hinweis" und die Variable wird nicht angelegt.
+Werte neu einlesen | Übernimmt die aktuellen Werte der Kamera.
+Auf Standard zurücksetzen | Setzt die Auswahl der Variablen auf die Vorgabe zurück.
 
-### 2. Voraussetzungen
+## 2. Variablen
 
-- IP-Symcon ab Version 6.0
+Variable | Bedeutung
+------------ | ----------------
+Alarmserver | Die Kamera meldet Alarme an den eingetragenen Server.
+Amazon Alexa, Apple HomeKit, IFTTT | Schaltet den jeweiligen Dienst ein oder aus.
 
-### 3. Software-Installation
+Das Intervall des Alarmservers, das HomeKit Protokoll und Angaben zur MQTT Verbindung sind in der Liste enthalten und können dort aktiviert werden. Die Angaben zur MQTT Verbindung sind nur lesbar.
 
-* Über den Module Store das 'SmartHome'-Modul installieren.
-* Alternativ über das Module Control folgende URL hinzufügen
-
-### 4. Einrichten der Instanzen in IP-Symcon
-
- Unter 'Instanz hinzufügen' kann das 'SmartHome'-Modul mithilfe des Schnellfilters gefunden werden.  
-	- Weitere Informationen zum Hinzufügen von Instanzen in der [Dokumentation der Instanzen](https://www.symcon.de/service/dokumentation/konzepte/instanzen/#Instanz_hinzufügen)
-
-__Konfigurationsseite__:
-
-Name     | Beschreibung
--------- | ------------------
-         |
-         |
-
-### 5. Statusvariablen und Profile
-
-Die Statusvariablen/Kategorien werden automatisch angelegt. Das Löschen einzelner kann zu Fehlfunktionen führen.
-
-#### Statusvariablen
-
-Name   | Typ     | Beschreibung
------- | ------- | ------------
-       |         |
-       |         |
-
-#### Profile
-
-Name   | Typ
------- | -------
-       |
-       |
-
-### 6. WebFront
-
-Die Funktionalität, die das Modul im WebFront bietet.
-
-### 7. PHP-Befehlsreferenz
-
-`boolean INSTAR_BeispielFunktion(integer $InstanzID);`
-Erklärung der Funktion.
-
-Beispiel:
-`INSTAR_BeispielFunktion(12345);`
+Adressen und Zugangsdaten der Dienste werden in der Weboberfläche der Kamera eingetragen.

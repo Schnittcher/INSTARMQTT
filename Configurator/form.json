@@ -1,35 +1,11 @@
 {
-    "actions": [
+    "elements": [
         {
-            "type": "RowLayout",
-            "items": [
-                {
-                    "type": "ValidationTextBox",
-                    "name": "IPAddress",
-                    "caption": "Host"
-                },
-                {
-                    "type": "ValidationTextBox",
-                    "name": "Username",
-                    "caption": "Username"
-                },
-                {
-                    "type": "PasswordTextBox",
-                    "name": "Password",
-                    "caption": "Password"
-                },
-                {
-                    "type": "Button",
-                    "caption": "Add",
-                    "onClick": "INSTAR_addCam($id,$IPAddress,$Username, $Password);"
-                },
-                {
-                    "type": "Button",
-                    "caption": "Delete selected entry",
-                    "onClick": "if (isset($Configurator['id'])) {INSTAR_deleteCam($id,$Configurator['IPAddress']);}"
-                }
-            ]
-        },
+            "type": "Label",
+            "caption": "Cameras that send their data to Symcon's MQTT server are listed automatically."
+        }
+    ],
+    "actions": [
         {
             "type": "Configurator",
             "name": "Configurator",
@@ -62,19 +38,7 @@
                     "width": "auto"
                 },
                 {
-                    "caption": "Username",
-                    "name": "Username",
-                    "width": "250px",
-                    "visible": false
-                },
-                {
-                    "caption": "Password",
-                    "name": "Password",
-                    "width": "250px",
-                    "visible": false
-                },
-                {
-                    "caption": "Instancename",
+                    "caption": "Instance name",
                     "name": "InstanceName",
                     "width": "250px"
                 }
@@ -82,12 +46,52 @@
             "values": []
         },
         {
-            "type": "Label",
-            "caption": "Spenden / Schenkung"
+            "type": "ExpansionPanel",
+            "caption": "Add camera manually",
+            "items": [
+                {
+                    "type": "Label",
+                    "caption": "Add a camera with host, username and password if it is missing or if the stream should be created with credentials. Adding a host again updates its credentials."
+                },
+                {
+                    "type": "RowLayout",
+                    "items": [
+                        {
+                            "type": "ValidationTextBox",
+                            "name": "IPAddress",
+                            "caption": "Host"
+                        },
+                        {
+                            "type": "ValidationTextBox",
+                            "name": "Username",
+                            "caption": "Username"
+                        },
+                        {
+                            "type": "PasswordTextBox",
+                            "name": "Password",
+                            "caption": "Password"
+                        },
+                        {
+                            "type": "Button",
+                            "caption": "Add",
+                            "onClick": "INSTAR_addCam($id,$IPAddress,$Username, $Password);"
+                        },
+                        {
+                            "type": "Button",
+                            "caption": "Delete selected entry",
+                            "onClick": "if (isset($Configurator['id'])) {INSTAR_deleteCam($id,$Configurator['IPAddress']);}"
+                        }
+                    ]
+                }
+            ]
         },
         {
             "type": "Label",
-            "caption": "Dieses Modul ist für die nicht kommerzielle Nutzung kostenlos, Schenkungen als Unterstützung für den Autor werden hier akzeptiert:    "
+            "caption": "Donations"
+        },
+        {
+            "type": "Label",
+            "caption": "This module is free for non-commercial use. Donations to support the author are accepted here:    "
         },
         {
             "type": "RowLayout",

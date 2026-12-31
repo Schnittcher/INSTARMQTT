@@ -12,4 +12,8 @@ Feld | Beschreibung
 ------------ | ----------------
 MQTT Topic Präfix | Wird über den Konfigurator gefüllt.
 MQTT CLient ID      | Wird über den Konfigurator gefüllt.
-Variablen      | Hier können Variablen aktiviert bzw. deaktiviert werden.
+Variablen      | Unter "Aktiv" wird festgelegt, welche Variablen angelegt werden. Die Liste ist nach Themen gruppiert. Meldet die Kamera eine Funktion nicht, steht das unter "Hinweis" und die Variable wird nicht angelegt.
+Werte neu einlesen | Übernimmt die aktuellen Werte der Kamera.
+Auf Standard zurücksetzen | Setzt die Auswahl der Variablen auf die Vorgabe zurück.
+
+Die Variable "Erreichbar" zeigt, ob die Kamera mit dem MQTT Server verbunden ist. Sie wird angelegt, sobald die Kamera ihren Zustand meldet.

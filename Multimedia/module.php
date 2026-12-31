@@ -5,139 +5,296 @@ require_once __DIR__ . '/../libs/InstarBaseModule.php';
 
 class Multimedia extends InstarBaseModule
 {
-    const SUBTOPIC = 'multimedia';
+    public const SUBTOPIC = 'multimedia';
 
     public static $Variables = [
-        'AudioOutState'         => ['Audio Out State', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'audio/out/enable'],
-        'AudioOutVolume'        => ['Audio Out Volume', VARIABLETYPE_INTEGER, '~Volume', true, true, 'audio/out/volume'],
-        'AudioInState'          => ['Audio In State', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'audio/in/enable'],
-        'AudioInVolume'         => ['Audio In Volume', VARIABLETYPE_INTEGER, '~Volume', true, true, 'audio/in/volume'],
-        'AudioInCodec'          => ['Audio In Codec', VARIABLETYPE_STRING, 'INSTAR.AudioCodec', true, true, 'audio/in/codec'],
-        'AudioInSample'         => ['Audio In Sample', VARIABLETYPE_INTEGER, '', false, true, 'audio/in/sample'],
-        'AudioOutCodec'         => ['Audio Out Codec', VARIABLETYPE_STRING, 'INSTAR.AudioCodec', true, true, 'audio/out/codec'],
-        'AudioOutSample'        => ['Audio Out Sample', VARIABLETYPE_INTEGER, '', false, true, 'audio/out/sample'],
-        'VideoHighProfile'      => ['Video High Profile', VARIABLETYPE_STRING, '', false, true, 'video/high/profile'],
-        'VideoMidProfile'       => ['Video Mid Profile', VARIABLETYPE_STRING, '', false, true, 'video/mid/profile'],
-        'VideoLowProfile'       => ['Video Low Profile', VARIABLETYPE_STRING, '', false, true, 'video/low/profile'],
-        'VideoHighBitrate'      => ['Video High Bitrate', VARIABLETYPE_INTEGER, '', false, true, 'video/high/bitrate'],
-        'VideoMidBitrate'       => ['Video Mid Bitrate', VARIABLETYPE_INTEGER, '', false, true, 'video/mid/bitrate'],
-        'VideoLowBitrate'       => ['Video Low Bitrate', VARIABLETYPE_INTEGER, '', false, true, 'video/low/bitrate'],
-        'VideoHighCompression'  => ['Video High Compression', VARIABLETYPE_INTEGER, 'INSTAR.Compression', true, true, 'video/high/compression'],
-        'VideoMidCompression'   => ['Video Mid Compression', VARIABLETYPE_INTEGER, 'INSTAR.Compression', true, true, 'video/mid/compression'],
-        'VideoLowCompression'   => ['Video Low Compression', VARIABLETYPE_INTEGER, 'INSTAR.Compression', true, true, 'video/low/compression'],
-        'VideoHighVBR'          => ['Video High VBR', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'video/high/vbr'],
-        'VideoMidVBR'           => ['Video Mid VBR', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'video/mid/vbr'],
-        'VideoLowVBR'           => ['Video Low VBR', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'video/low/vbr'],
-        'VideoHighFPS'          => ['Video High FPS', VARIABLETYPE_INTEGER, 'INSTAR.FPS', true, true, 'video/high/fps'],
-        'VideoMidFPS'           => ['Video Mid FPS', VARIABLETYPE_INTEGER, 'INSTAR.FPS', true, true, 'video/mid/fps'],
-        'VideoLowFPS'           => ['Video Low FPS', VARIABLETYPE_INTEGER, 'INSTAR.FPS', true, true, 'video/low/fps'],
-        'VideoHighGOP'          => ['Video High GOP', VARIABLETYPE_INTEGER, 'INSTAR.GOP', true, true, 'video/high/gop'],
-        'VideoMidGOP'           => ['Video Mid GOP', VARIABLETYPE_INTEGER, 'INSTAR.GOP', true, true, 'video/mid/gop'],
-        'VideoLowGOP'           => ['Video Low GOP', VARIABLETYPE_INTEGER, 'INSTAR.GOP', true, true, 'video/low/gop'],
-        'VideoHighWidth'        => ['Video High Width', VARIABLETYPE_INTEGER, '', false, true, 'video/high/width'],
-        'VideoMidWidth'         => ['Video Mid Width', VARIABLETYPE_INTEGER, '', false, true, 'video/mid/width'],
-        'VideoLowWidth'         => ['Video Low Width', VARIABLETYPE_INTEGER, '', false, true, 'video/low/width'],
-        'VideoHighHeight'       => ['Video High Hight', VARIABLETYPE_INTEGER, '', false, true, 'video/high/height'],
-        'VideoMidHeight'        => ['Video Mid Hight', VARIABLETYPE_INTEGER, '', false, true, 'video/mid/height'],
-        'VideoLowHeight'        => ['Video Low Hight', VARIABLETYPE_INTEGER, '', false, true, 'video/low/height'],
-        'ImageBrightness'       => ['Image Brightness', VARIABLETYPE_INTEGER, '~Intensity.100', true, true, 'image/brightness'],
-        'ImageSaturation'       => ['Image Saturation', VARIABLETYPE_INTEGER, '~Intensity.100', true, true, 'image/saturation'],
-        'ImageHUE'              => ['Image HUE', VARIABLETYPE_INTEGER, 'INSTAR.HUE', true, true, 'image/hue'],
-        'ImageContrast'         => ['Image Contrast', VARIABLETYPE_INTEGER, '~Intensity.100', true, true, 'image/contrast'],
-        'ImageSharpness'        => ['Image Sharpness', VARIABLETYPE_INTEGER, '~Intensity.100', true, true, 'image/sharpness'],
-        'ImageDenoiseAuto'      => ['Image Denoise Auto', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'image/denoise/auto'],
-        'ImageDenoisePreset'    => ['Image Denoise Preset', VARIABLETYPE_INTEGER, 'INSTAR.Denoise', true, true, 'image/denoise/preset'],
-        'ImageTransformFlip'    => ['Image Transform Flip', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'image/transform/flip'],
-        'ImageTransformMirror'  => ['Image Transform Mirror', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'image/transform/mirror'],
-        'ImageFlickerMode'      => ['Image Flicker Mode', VARIABLETYPE_INTEGER, 'INSTAR.FlickerMode', true, true, 'image/flicker/mode'],
-        'ImageFlickerFrequency' => ['Image Flicker Frequency', VARIABLETYPE_STRING, 'INSTAR.FlickerFrequency', true, true, 'image/flicker/frequency'],
-        'ImageGammaAuto'        => ['Image Gamma Auto', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'image/gamma/auto'],
-        'ImageGammaPreset'      => ['Image Gamma Auto', VARIABLETYPE_INTEGER, 'INSTAR.Gamma', true, true, 'image/gamma/preset'],
-        'ImageGammaGval'        => ['Image Gamma Gval', VARIABLETYPE_INTEGER, '', false, true, 'image/gamma/gval'],
-        'ImageVibrancyAuto'     => ['Image Vibrancy Auto', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'image/vibrancy/auto'],
-        'ImageVibrancyValue'    => ['Image Vibrancy Value', VARIABLETYPE_INTEGER, '~Intensity.255', true, true, 'image/vibrancy/value'],
-        'ImageBlacklevelAuto'   => ['Image Blacklevel Auto', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'image/blacklevel/auto'],
-        'ImageBlacklevelValue'  => ['Image Blacklevel Value', VARIABLETYPE_INTEGER, 'INSTAR.Blacklevel', true, true, 'image/blacklevel/value'],
-        'ImageIsomax'           => ['Image Isomax', VARIABLETYPE_INTEGER, 'INSTAR.Isomax', true, true, 'image/isomax'],
-        'ImageWDREnable'        => ['Image WDR Enable', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'image/wdr/enable'],
-        'ImageWDRStrength'      => ['Image WDR Strength', VARIABLETYPE_INTEGER, 'INSTAR.WDRStrength', true, true, 'image/wdr/strength'],
-        'OverlayName'           => ['Overlay Name', VARIABLETYPE_STRING, '', true, true, 'overlay/name'],
-        'OverlayNameEnable'     => ['Overlay Name Enable', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'overlay/name/enable'],
-        'OverlayTimestamp'      => ['Overlay Timestamp', VARIABLETYPE_STRING, '', true, true, 'overlay/timestamp'],
-        'OverlayTimestampEnable'=> ['Overlay Timestamp Enable', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'overlay/timestamp/enable'],
-        'PrivacyRegion1Enable'  => ['Privacy Region 1 Enable', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'privacy/region1/enable'],
-        'PrivacyRegion1Color'   => ['Privacy Region 1 Color', VARIABLETYPE_INTEGER, '~HexColor', true, true, 'privacy/region1/color'],
-        'PrivacyRegion1XOrigin' => ['Privacy Region 1 X Origin', VARIABLETYPE_INTEGER, '', true, true, 'privacy/region1/xorigin'],
-        'PrivacyRegion1YOrigin' => ['Privacy Region 1 Y Origin', VARIABLETYPE_INTEGER, '', true, true, 'privacy/region1/yorigin'],
-        'PrivacyRegion1Height'  => ['Privacy Region 1 Height', VARIABLETYPE_INTEGER, '', true, true, 'privacy/region1/height'],
-        'PrivacyRegion1Width'   => ['Privacy Region 1 Width', VARIABLETYPE_INTEGER, '', true, true, 'privacy/region1/width'],
-        'PrivacyRegion2Enable'  => ['Privacy Region 2 Enable', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'privacy/region2/enable'],
-        'PrivacyRegion2Color'   => ['Privacy Region 2 Color', VARIABLETYPE_INTEGER, '~HexColor', true, true, 'privacy/region2/color'],
-        'PrivacyRegion2XOrigin' => ['Privacy Region 2 X Origin', VARIABLETYPE_INTEGER, '', true, true, 'privacy/region2/xorigin'],
-        'PrivacyRegion2YOrigin' => ['Privacy Region 2 Y Origin', VARIABLETYPE_INTEGER, '', true, true, 'privacy/region2/yorigin'],
-        'PrivacyRegion2Height'  => ['Privacy Region 2 Height', VARIABLETYPE_INTEGER, '', true, true, 'privacy/region2/height'],
-        'PrivacyRegion2Width'   => ['Privacy Region 2 Width', VARIABLETYPE_INTEGER, '', true, true, 'privacy/region2/width'],
-        'PrivacyRegion3Enable'  => ['Privacy Region 3 Enable', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'privacy/region3/enable'],
-        'PrivacyRegion3Color'   => ['Privacy Region 3 Color', VARIABLETYPE_INTEGER, '~HexColor', true, true, 'privacy/region3/color'],
-        'PrivacyRegion3XOrigin' => ['Privacy Region 3 X Origin', VARIABLETYPE_INTEGER, '', true, true, 'privacy/region3/xorigin'],
-        'PrivacyRegion3YOrigin' => ['Privacy Region 3 Y Origin', VARIABLETYPE_INTEGER, '', true, true, 'privacy/region3/yorigin'],
-        'PrivacyRegion3Height'  => ['Privacy Region 3 Height', VARIABLETYPE_INTEGER, '', true, true, 'privacy/region3/height'],
-        'PrivacyRegion3Width'   => ['Privacy Region 3 Width', VARIABLETYPE_INTEGER, '', true, true, 'privacy/region3/width'],
-        'PrivacyRegion4Enable'  => ['Privacy Region 4 Enable', VARIABLETYPE_BOOLEAN, '~Switch', true, true, 'privacy/region4/enable'],
-        'PrivacyRegion4Color'   => ['Privacy Region 4 Color', VARIABLETYPE_INTEGER, '~HexColor', true, true, 'privacy/region4/color'],
-        'PrivacyRegion4XOrigin' => ['Privacy Region 4 X Origin', VARIABLETYPE_INTEGER, '', true, true, 'privacy/region4/xorigin'],
-        'PrivacyRegion4YOrigin' => ['Privacy Region 4 Y Origin', VARIABLETYPE_INTEGER, '', true, true, 'privacy/region4/yorigin'],
-        'PrivacyRegion4Height'  => ['Privacy Region 4 Height', VARIABLETYPE_INTEGER, '', true, true, 'privacy/region4/height'],
-        'PrivacyRegion4Width'   => ['Privacy Region 4 Width', VARIABLETYPE_INTEGER, '', true, true, 'privacy/region4/width']
+        'AudioOutState'              => ['Speaker', VARIABLETYPE_BOOLEAN, ['Switch', 'volume'], true, true, 'audio/out/enable'],
+        'AudioOutVolume'             => ['Speaker volume', VARIABLETYPE_INTEGER, ['Volume', 'volume'], true, true, 'audio/out/volume'],
+        'AudioInState'               => ['Microphone', VARIABLETYPE_BOOLEAN, ['Switch', 'microphone'], true, true, 'audio/in/enable'],
+        'AudioInVolume'              => ['Microphone volume', VARIABLETYPE_INTEGER, ['Volume', 'microphone'], true, true, 'audio/in/volume'],
+        'AudioInCodec'               => ['Microphone codec', VARIABLETYPE_STRING, ['AudioCodec', 'microphone'], true, false, 'audio/in/codec'],
+        'AudioInSample'              => ['Microphone sample rate', VARIABLETYPE_INTEGER, ['Hertz', 'microphone'], false, false, 'audio/in/sample'],
+        'AudioOutCodec'              => ['Speaker codec', VARIABLETYPE_STRING, ['AudioCodec', 'volume'], true, false, 'audio/out/codec'],
+        'AudioOutSample'             => ['Speaker sample rate', VARIABLETYPE_INTEGER, ['Hertz', 'volume'], false, false, 'audio/out/sample'],
+        'AudioANREnable'             => ['Noise cancellation', VARIABLETYPE_BOOLEAN, ['Switch', 'ear-listen'], true, false, 'audio/anr/enable'],
+        'VideoHighProfile'           => ['Video high codec', VARIABLETYPE_STRING, ['VideoProfile', 'video'], false, false, 'video/high/profile'],
+        'VideoMidProfile'            => ['Video medium codec', VARIABLETYPE_STRING, ['VideoProfile', 'video'], false, false, 'video/mid/profile'],
+        'VideoLowProfile'            => ['Video low codec', VARIABLETYPE_STRING, ['VideoProfile', 'video'], false, false, 'video/low/profile'],
+        'VideoHighBitrate'           => ['Video high bitrate', VARIABLETYPE_INTEGER, ['Bitrate', 'video'], false, false, 'video/high/bitrate'],
+        'VideoMidBitrate'            => ['Video medium bitrate', VARIABLETYPE_INTEGER, ['Bitrate', 'video'], false, false, 'video/mid/bitrate'],
+        'VideoLowBitrate'            => ['Video low bitrate', VARIABLETYPE_INTEGER, ['Bitrate', 'video'], false, false, 'video/low/bitrate'],
+        'VideoHighCompression'       => ['Video high quality', VARIABLETYPE_INTEGER, ['Compression', 'video'], true, false, 'video/high/compression'],
+        'VideoMidCompression'        => ['Video medium quality', VARIABLETYPE_INTEGER, ['Compression', 'video'], true, false, 'video/mid/compression'],
+        'VideoLowCompression'        => ['Video low quality', VARIABLETYPE_INTEGER, ['Compression', 'video'], true, false, 'video/low/compression'],
+        'VideoHighVBR'               => ['Video high variable bitrate', VARIABLETYPE_BOOLEAN, ['Switch', 'video'], true, false, 'video/high/vbr'],
+        'VideoMidVBR'                => ['Video medium variable bitrate', VARIABLETYPE_BOOLEAN, ['Switch', 'video'], true, false, 'video/mid/vbr'],
+        'VideoLowVBR'                => ['Video low variable bitrate', VARIABLETYPE_BOOLEAN, ['Switch', 'video'], true, false, 'video/low/vbr'],
+        'VideoHighFPS'               => ['Video high frame rate', VARIABLETYPE_INTEGER, ['FPS', 'video'], true, false, 'video/high/fps'],
+        'VideoMidFPS'                => ['Video medium frame rate', VARIABLETYPE_INTEGER, ['FPS', 'video'], true, false, 'video/mid/fps'],
+        'VideoLowFPS'                => ['Video low frame rate', VARIABLETYPE_INTEGER, ['FPS', 'video'], true, false, 'video/low/fps'],
+        'VideoHighGOP'               => ['Video high keyframe interval', VARIABLETYPE_INTEGER, ['GOP', 'video'], true, false, 'video/high/gop'],
+        'VideoMidGOP'                => ['Video medium keyframe interval', VARIABLETYPE_INTEGER, ['GOP', 'video'], true, false, 'video/mid/gop'],
+        'VideoLowGOP'                => ['Video low keyframe interval', VARIABLETYPE_INTEGER, ['GOP', 'video'], true, false, 'video/low/gop'],
+        'VideoHighWidth'             => ['Video high width', VARIABLETYPE_INTEGER, ['Pixel', 'video'], false, false, 'video/high/width'],
+        'VideoMidWidth'              => ['Video medium width', VARIABLETYPE_INTEGER, ['Pixel', 'video'], false, false, 'video/mid/width'],
+        'VideoLowWidth'              => ['Video low width', VARIABLETYPE_INTEGER, ['Pixel', 'video'], false, false, 'video/low/width'],
+        'VideoHighHeight'            => ['Video high height', VARIABLETYPE_INTEGER, ['Pixel', 'video'], false, false, 'video/high/height'],
+        'VideoMidHeight'             => ['Video medium height', VARIABLETYPE_INTEGER, ['Pixel', 'video'], false, false, 'video/mid/height'],
+        'VideoLowHeight'             => ['Video low height', VARIABLETYPE_INTEGER, ['Pixel', 'video'], false, false, 'video/low/height'],
+        'ImageMode'                  => ['Image mode', VARIABLETYPE_INTEGER, ['ImageMode', 'moon'], true, true, 'image/mode'],
+        'ImageModeState'             => ['Night image active', VARIABLETYPE_BOOLEAN, ['Status', 'moon'], false, true, 'image/mode/state'],
+        'ImageBrightness'            => ['Image brightness', VARIABLETYPE_INTEGER, ['Percent', 'sun'], true, true, 'image/brightness'],
+        'ImageSaturation'            => ['Image saturation', VARIABLETYPE_INTEGER, ['Percent', 'palette'], true, true, 'image/saturation'],
+        'ImageHUE'                   => ['Image hue', VARIABLETYPE_INTEGER, ['HUE', 'palette'], true, false, 'image/hue'],
+        'ImageContrast'              => ['Image contrast', VARIABLETYPE_INTEGER, ['Percent', 'circle-half-stroke'], true, true, 'image/contrast'],
+        'ImageSharpness'             => ['Image sharpness', VARIABLETYPE_INTEGER, ['Percent', 'image'], true, true, 'image/sharpness'],
+        'ImageDenoiseAuto'           => ['Image automatic noise reduction', VARIABLETYPE_BOOLEAN, ['Switch', 'image'], true, false, 'image/denoise/auto'],
+        'ImageDenoisePreset'         => ['Image noise reduction', VARIABLETYPE_INTEGER, ['Denoise', 'image'], true, false, 'image/denoise/preset'],
+        'ImageTransformFlip'         => ['Image flip vertically', VARIABLETYPE_BOOLEAN, ['Switch', 'arrows-up-down'], true, true, 'image/transform/flip'],
+        'ImageTransformMirror'       => ['Image flip horizontally', VARIABLETYPE_BOOLEAN, ['Switch', 'arrows-left-right'], true, true, 'image/transform/mirror'],
+        'ImageFlickerMode'           => ['Image flicker mode', VARIABLETYPE_INTEGER, ['FlickerMode', 'image'], true, false, 'image/flicker/mode'],
+        'ImageFlickerFrequency'      => ['Image flicker frequency', VARIABLETYPE_STRING, ['FlickerFrequency', 'image'], true, false, 'image/flicker/frequency'],
+        'ImageGammaAuto'             => ['Image automatic gamma', VARIABLETYPE_BOOLEAN, ['Switch', 'image'], true, false, 'image/gamma/auto'],
+        'ImageGammaPreset'           => ['Image gamma', VARIABLETYPE_INTEGER, ['Gamma', 'image'], true, false, 'image/gamma/preset'],
+        'ImageGammaGval'             => ['Image user-defined gamma', VARIABLETYPE_INTEGER, ['Number', 'image'], false, false, 'image/gamma/gval'],
+        'ImageVibrancyAuto'          => ['Image automatic vibrancy', VARIABLETYPE_BOOLEAN, ['Switch', 'palette'], true, false, 'image/vibrancy/auto'],
+        'ImageVibrancyValue'         => ['Image vibrancy', VARIABLETYPE_INTEGER, ['Percent255', 'palette'], true, false, 'image/vibrancy/value'],
+        'ImageBlacklevelAuto'        => ['Image automatic black level', VARIABLETYPE_BOOLEAN, ['Switch', 'image'], true, false, 'image/blacklevel/auto'],
+        'ImageBlacklevelValue'       => ['Image black level', VARIABLETYPE_INTEGER, ['Blacklevel', 'image'], true, false, 'image/blacklevel/value'],
+        'ImageIsomax'                => ['Image maximum ISO', VARIABLETYPE_INTEGER, ['Isomax', 'image'], true, false, 'image/isomax'],
+        'ImageWDREnable'             => ['Image WDR', VARIABLETYPE_BOOLEAN, ['Switch', 'image'], true, true, 'image/wdr/enable'],
+        'ImageWDRStrength'           => ['Image WDR strength', VARIABLETYPE_INTEGER, ['WDRStrength', 'image'], true, false, 'image/wdr/strength'],
+        'ImageNightBrightness'       => ['Night image brightness', VARIABLETYPE_INTEGER, ['Percent', 'sun'], true, false, 'image/night/brightness'],
+        'ImageNightSaturation'       => ['Night image saturation', VARIABLETYPE_INTEGER, ['Percent', 'palette'], true, false, 'image/night/saturation'],
+        'ImageNightHUE'              => ['Night image hue', VARIABLETYPE_INTEGER, ['HUE', 'palette'], true, false, 'image/night/hue'],
+        'ImageNightContrast'         => ['Night image contrast', VARIABLETYPE_INTEGER, ['Percent', 'circle-half-stroke'], true, false, 'image/night/contrast'],
+        'ImageNightSharpness'        => ['Night image sharpness', VARIABLETYPE_INTEGER, ['Percent', 'image'], true, false, 'image/night/sharpness'],
+        'ImageNightDenoiseAuto'      => ['Night image automatic noise reduction', VARIABLETYPE_BOOLEAN, ['Switch', 'image'], true, false, 'image/night/denoise/auto'],
+        'ImageNightDenoisePreset'    => ['Night image noise reduction', VARIABLETYPE_INTEGER, ['Denoise', 'image'], true, false, 'image/night/denoise/preset'],
+        'ImageNightTransformFlip'    => ['Night image flip vertically', VARIABLETYPE_BOOLEAN, ['Switch', 'arrows-up-down'], true, false, 'image/night/transform/flip'],
+        'ImageNightTransformMirror'  => ['Night image flip horizontally', VARIABLETYPE_BOOLEAN, ['Switch', 'arrows-left-right'], true, false, 'image/night/transform/mirror'],
+        'ImageNightFlickerMode'      => ['Night image flicker mode', VARIABLETYPE_INTEGER, ['FlickerMode', 'image'], true, false, 'image/night/flicker/mode'],
+        'ImageNightFlickerFrequency' => ['Night image flicker frequency', VARIABLETYPE_STRING, ['FlickerFrequency', 'image'], true, false, 'image/night/flicker/frequency'],
+        'ImageNightGammaAuto'        => ['Night image automatic gamma', VARIABLETYPE_BOOLEAN, ['Switch', 'image'], true, false, 'image/night/gamma/auto'],
+        'ImageNightGammaPreset'      => ['Night image gamma', VARIABLETYPE_INTEGER, ['Gamma', 'image'], true, false, 'image/night/gamma/preset'],
+        'ImageNightGammaGval'        => ['Night image user-defined gamma', VARIABLETYPE_INTEGER, ['Number', 'image'], false, false, 'image/night/gamma/gval'],
+        'ImageNightVibrancyAuto'     => ['Night image automatic vibrancy', VARIABLETYPE_BOOLEAN, ['Switch', 'palette'], true, false, 'image/night/vibrancy/auto'],
+        'ImageNightVibrancyValue'    => ['Night image vibrancy', VARIABLETYPE_INTEGER, ['Percent255', 'palette'], true, false, 'image/night/vibrancy/value'],
+        'ImageNightBlacklevelAuto'   => ['Night image automatic black level', VARIABLETYPE_BOOLEAN, ['Switch', 'image'], true, false, 'image/night/blacklevel/auto'],
+        'ImageNightBlacklevelValue'  => ['Night image black level', VARIABLETYPE_INTEGER, ['Blacklevel', 'image'], true, false, 'image/night/blacklevel/value'],
+        'ImageNightIsomax'           => ['Night image maximum ISO', VARIABLETYPE_INTEGER, ['Isomax', 'image'], true, false, 'image/night/isomax'],
+        'ImageNightWDREnable'        => ['Night image WDR', VARIABLETYPE_BOOLEAN, ['Switch', 'image'], true, false, 'image/night/wdr/enable'],
+        'ImageNightWDRStrength'      => ['Night image WDR strength', VARIABLETYPE_INTEGER, ['WDRStrength', 'image'], true, false, 'image/night/wdr/strength'],
+        'ImageLDCEnable'             => ['Lens distortion correction', VARIABLETYPE_BOOLEAN, ['Switch', 'image'], true, false, 'image/ldc/enable'],
+        'ImageLDCValue'              => ['Lens distortion correction strength', VARIABLETYPE_INTEGER, ['LDC', 'image'], true, false, 'image/ldc/val'],
+        'OverlayName'                => ['Name in the image text', VARIABLETYPE_STRING, ['Input', 'text'], true, false, 'overlay/name'],
+        'OverlayNameEnable'          => ['Show name in the image', VARIABLETYPE_BOOLEAN, ['Switch', 'text'], true, true, 'overlay/name/enable'],
+        'OverlayTimestamp'           => ['Time in the image format', VARIABLETYPE_STRING, ['Input', 'clock'], true, false, 'overlay/timestamp'],
+        'OverlayTimestampEnable'     => ['Show time in the image', VARIABLETYPE_BOOLEAN, ['Switch', 'clock'], true, true, 'overlay/timestamp/enable'],
+        'PrivacyRegion1Enable'       => ['Privacy region 1', VARIABLETYPE_BOOLEAN, ['Switch', 'eye-slash'], true, true, 'privacy/region1/enable'],
+        'PrivacyRegion1Color'        => ['Privacy region 1 color', VARIABLETYPE_INTEGER, ['Color', 'palette'], true, false, 'privacy/region1/color'],
+        'PrivacyRegion1XOrigin'      => ['Privacy region 1 X origin', VARIABLETYPE_INTEGER, ['InputPixel', 'ruler-combined'], true, false, 'privacy/region1/xorigin'],
+        'PrivacyRegion1YOrigin'      => ['Privacy region 1 Y origin', VARIABLETYPE_INTEGER, ['InputPixel', 'ruler-combined'], true, false, 'privacy/region1/yorigin'],
+        'PrivacyRegion1Height'       => ['Privacy region 1 height', VARIABLETYPE_INTEGER, ['InputPixel', 'ruler-combined'], true, false, 'privacy/region1/height'],
+        'PrivacyRegion1Width'        => ['Privacy region 1 width', VARIABLETYPE_INTEGER, ['InputPixel', 'ruler-combined'], true, false, 'privacy/region1/width'],
+        'PrivacyRegion2Enable'       => ['Privacy region 2', VARIABLETYPE_BOOLEAN, ['Switch', 'eye-slash'], true, true, 'privacy/region2/enable'],
+        'PrivacyRegion2Color'        => ['Privacy region 2 color', VARIABLETYPE_INTEGER, ['Color', 'palette'], true, false, 'privacy/region2/color'],
+        'PrivacyRegion2XOrigin'      => ['Privacy region 2 X origin', VARIABLETYPE_INTEGER, ['InputPixel', 'ruler-combined'], true, false, 'privacy/region2/xorigin'],
+        'PrivacyRegion2YOrigin'      => ['Privacy region 2 Y origin', VARIABLETYPE_INTEGER, ['InputPixel', 'ruler-combined'], true, false, 'privacy/region2/yorigin'],
+        'PrivacyRegion2Height'       => ['Privacy region 2 height', VARIABLETYPE_INTEGER, ['InputPixel', 'ruler-combined'], true, false, 'privacy/region2/height'],
+        'PrivacyRegion2Width'        => ['Privacy region 2 width', VARIABLETYPE_INTEGER, ['InputPixel', 'ruler-combined'], true, false, 'privacy/region2/width'],
+        'PrivacyRegion3Enable'       => ['Privacy region 3', VARIABLETYPE_BOOLEAN, ['Switch', 'eye-slash'], true, true, 'privacy/region3/enable'],
+        'PrivacyRegion3Color'        => ['Privacy region 3 color', VARIABLETYPE_INTEGER, ['Color', 'palette'], true, false, 'privacy/region3/color'],
+        'PrivacyRegion3XOrigin'      => ['Privacy region 3 X origin', VARIABLETYPE_INTEGER, ['InputPixel', 'ruler-combined'], true, false, 'privacy/region3/xorigin'],
+        'PrivacyRegion3YOrigin'      => ['Privacy region 3 Y origin', VARIABLETYPE_INTEGER, ['InputPixel', 'ruler-combined'], true, false, 'privacy/region3/yorigin'],
+        'PrivacyRegion3Height'       => ['Privacy region 3 height', VARIABLETYPE_INTEGER, ['InputPixel', 'ruler-combined'], true, false, 'privacy/region3/height'],
+        'PrivacyRegion3Width'        => ['Privacy region 3 width', VARIABLETYPE_INTEGER, ['InputPixel', 'ruler-combined'], true, false, 'privacy/region3/width'],
+        'PrivacyRegion4Enable'       => ['Privacy region 4', VARIABLETYPE_BOOLEAN, ['Switch', 'eye-slash'], true, true, 'privacy/region4/enable'],
+        'PrivacyRegion4Color'        => ['Privacy region 4 color', VARIABLETYPE_INTEGER, ['Color', 'palette'], true, false, 'privacy/region4/color'],
+        'PrivacyRegion4XOrigin'      => ['Privacy region 4 X origin', VARIABLETYPE_INTEGER, ['InputPixel', 'ruler-combined'], true, false, 'privacy/region4/xorigin'],
+        'PrivacyRegion4YOrigin'      => ['Privacy region 4 Y origin', VARIABLETYPE_INTEGER, ['InputPixel', 'ruler-combined'], true, false, 'privacy/region4/yorigin'],
+        'PrivacyRegion4Height'       => ['Privacy region 4 height', VARIABLETYPE_INTEGER, ['InputPixel', 'ruler-combined'], true, false, 'privacy/region4/height'],
+        'PrivacyRegion4Width'        => ['Privacy region 4 width', VARIABLETYPE_INTEGER, ['InputPixel', 'ruler-combined'], true, false, 'privacy/region4/width'],
+        'PrivacyRegion5Enable'       => ['Privacy region 5', VARIABLETYPE_BOOLEAN, ['Switch', 'eye-slash'], true, false, 'privacy/region5/enable'],
+        'PrivacyRegion5Color'        => ['Privacy region 5 color', VARIABLETYPE_INTEGER, ['Color', 'palette'], true, false, 'privacy/region5/color'],
+        'PrivacyRegion6Enable'       => ['Privacy region 6', VARIABLETYPE_BOOLEAN, ['Switch', 'eye-slash'], true, false, 'privacy/region6/enable'],
+        'PrivacyRegion6Color'        => ['Privacy region 6 color', VARIABLETYPE_INTEGER, ['Color', 'palette'], true, false, 'privacy/region6/color'],
+        'PrivacyRegion7Enable'       => ['Privacy region 7', VARIABLETYPE_BOOLEAN, ['Switch', 'eye-slash'], true, false, 'privacy/region7/enable'],
+        'PrivacyRegion7Color'        => ['Privacy region 7 color', VARIABLETYPE_INTEGER, ['Color', 'palette'], true, false, 'privacy/region7/color'],
+        'PrivacyRegion8Enable'       => ['Privacy region 8', VARIABLETYPE_BOOLEAN, ['Switch', 'eye-slash'], true, false, 'privacy/region8/enable'],
+        'PrivacyRegion8Color'        => ['Privacy region 8 color', VARIABLETYPE_INTEGER, ['Color', 'palette'], true, false, 'privacy/region8/color'],
     ];
+
+    protected static $Presentations = [
+        'AudioCodec' => ['PRESENTATION' => VARIABLE_PRESENTATION_ENUMERATION, 'OPTIONS' => [
+            'alaw' => ['G.711 A-law'],
+            'ulaw' => ['G.711 u-law'],
+            'pcm'  => ['PCM'],
+            'aac'  => ['AAC'],
+        ]],
+        'VideoProfile' => ['PRESENTATION' => VARIABLE_PRESENTATION_ENUMERATION, 'OPTIONS' => [
+            'h265a'  => ['H.265'],
+            'h264bp' => ['H.264 Baseline'],
+            'h264mp' => ['H.264 Main'],
+            'h264hp' => ['H.264 High'],
+        ]],
+        'ImageMode' => ['PRESENTATION' => VARIABLE_PRESENTATION_ENUMERATION, 'OPTIONS' => [
+            0 => ['Day', 'sun'],
+            1 => ['Night', 'moon'],
+            2 => ['Automatically'],
+        ]],
+        'FlickerFrequency' => ['PRESENTATION' => VARIABLE_PRESENTATION_ENUMERATION, 'OPTIONS' => [
+            50 => ['50 Hz'],
+            55 => ['55 Hz'],
+            60 => ['60 Hz'],
+        ]],
+        'Hertz'             => ['PRESENTATION' => VARIABLE_PRESENTATION_VALUE_PRESENTATION, 'SUFFIX' => ' Hz'],
+        'Bitrate'           => ['PRESENTATION' => VARIABLE_PRESENTATION_VALUE_PRESENTATION, 'SUFFIX' => ' bit/s'],
+        'Pixel'             => ['PRESENTATION' => VARIABLE_PRESENTATION_VALUE_PRESENTATION, 'SUFFIX' => ' px'],
+        'InputPixel'        => ['PRESENTATION' => VARIABLE_PRESENTATION_VALUE_INPUT, 'SUFFIX' => ' px'],
+        'Compression'       => ['PRESENTATION' => VARIABLE_PRESENTATION_SLIDER, 'MIN' => 1, 'MAX' => 10, 'STEP_SIZE' => 1],
+        'FPS'               => ['PRESENTATION' => VARIABLE_PRESENTATION_SLIDER, 'MIN' => 1, 'MAX' => 30, 'STEP_SIZE' => 1, 'SUFFIX' => ' fps'],
+        'GOP'               => ['PRESENTATION' => VARIABLE_PRESENTATION_SLIDER, 'MIN' => 1, 'MAX' => 150, 'STEP_SIZE' => 1],
+        'HUE'               => ['PRESENTATION' => VARIABLE_PRESENTATION_SLIDER, 'MIN' => 0, 'MAX' => 360, 'STEP_SIZE' => 1, 'SUFFIX' => ' °'],
+        'Denoise'           => ['PRESENTATION' => VARIABLE_PRESENTATION_SLIDER, 'MIN' => 0, 'MAX' => 16, 'STEP_SIZE' => 1],
+        'FlickerMode'       => ['PRESENTATION' => VARIABLE_PRESENTATION_SLIDER, 'MIN' => 0, 'MAX' => 2, 'STEP_SIZE' => 1],
+        'Gamma'             => ['PRESENTATION' => VARIABLE_PRESENTATION_SLIDER, 'MIN' => 1, 'MAX' => 18, 'STEP_SIZE' => 1],
+        'Blacklevel'        => ['PRESENTATION' => VARIABLE_PRESENTATION_SLIDER, 'MIN' => 1, 'MAX' => 25, 'STEP_SIZE' => 1],
+        'Isomax'            => ['PRESENTATION' => VARIABLE_PRESENTATION_SLIDER, 'MIN' => 1, 'MAX' => 32, 'STEP_SIZE' => 1],
+        'WDRStrength'       => ['PRESENTATION' => VARIABLE_PRESENTATION_SLIDER, 'MIN' => 1, 'MAX' => 7, 'STEP_SIZE' => 1],
+        'CompressionLegacy' => ['PRESENTATION' => VARIABLE_PRESENTATION_SLIDER, 'MIN' => 1, 'MAX' => 6, 'STEP_SIZE' => 1],
+        'FPSLegacy'         => ['PRESENTATION' => VARIABLE_PRESENTATION_SLIDER, 'MIN' => 1, 'MAX' => 25, 'STEP_SIZE' => 1, 'SUFFIX' => ' fps'],
+        'HUELegacy'         => ['PRESENTATION' => VARIABLE_PRESENTATION_SLIDER, 'MIN' => 0, 'MAX' => 255, 'STEP_SIZE' => 1],
+        'GammaLegacy'       => ['PRESENTATION' => VARIABLE_PRESENTATION_SLIDER, 'MIN' => 0, 'MAX' => 3, 'STEP_SIZE' => 1],
+        'LDCLegacy'         => ['PRESENTATION' => VARIABLE_PRESENTATION_SLIDER, 'MIN' => 0, 'MAX' => 399, 'STEP_SIZE' => 1],
+        'LDC'               => ['PRESENTATION' => VARIABLE_PRESENTATION_SLIDER, 'MIN' => 0, 'MAX' => 17, 'STEP_SIZE' => 1],
+    ];
+
+    protected static $Groups = [
+        'Sound'             => '/^Audio/',
+        'Video'             => '/^Video/',
+        'Image'             => '/^Image(?!Night)/',
+        'Night image'       => '/^ImageNight/',
+        'Text in the image' => '/^Overlay/',
+        'Privacy regions'   => '/^Privacy/',
+    ];
+
+    //Neuere Kameras haben getrennte Bildeinstellungen für Tag und Nacht
+    protected static $TopicsV5 = [
+        'ImageBrightness'       => 'image/day/brightness',
+        'ImageSaturation'       => 'image/day/saturation',
+        'ImageHUE'              => 'image/day/hue',
+        'ImageContrast'         => 'image/day/contrast',
+        'ImageSharpness'        => 'image/day/sharpness',
+        'ImageDenoiseAuto'      => 'image/day/denoise/auto',
+        'ImageDenoisePreset'    => 'image/day/denoise/preset',
+        'ImageTransformFlip'    => 'image/day/transform/flip',
+        'ImageTransformMirror'  => 'image/day/transform/mirror',
+        'ImageFlickerMode'      => 'image/day/flicker/mode',
+        'ImageFlickerFrequency' => 'image/day/flicker/frequency',
+        'ImageGammaAuto'        => 'image/day/gamma/auto',
+        'ImageGammaPreset'      => 'image/day/gamma/preset',
+        'ImageGammaGval'        => 'image/day/gamma/gval',
+        'ImageVibrancyAuto'     => 'image/day/vibrancy/auto',
+        'ImageVibrancyValue'    => 'image/day/vibrancy/value',
+        'ImageBlacklevelAuto'   => 'image/day/blacklevel/auto',
+        'ImageBlacklevelValue'  => 'image/day/blacklevel/value',
+        'ImageIsomax'           => 'image/day/isomax',
+        'ImageWDREnable'        => 'image/day/wdr/enable',
+        'ImageWDRStrength'      => 'image/day/wdr/strength',
+    ];
+
+    //Ältere Kameras verwenden andere Topics und teilweise andere Werte
+    protected static $Legacy = [
+        'AudioOutVolume'            => ['topics' => ['audio/outvolume']],
+        'AudioInVolume'             => ['topics' => ['audio/involume']],
+        'AudioInState'              => ['topics' => ['audio/enable/high', 'audio/enable/mid', 'audio/enable/low']],
+        'VideoHighCompression'      => ['presentation' => 'CompressionLegacy'],
+        'VideoHighFPS'              => ['presentation' => 'FPSLegacy'],
+        'VideoMidCompression'       => ['presentation' => 'CompressionLegacy'],
+        'VideoMidFPS'               => ['presentation' => 'FPSLegacy'],
+        'VideoLowCompression'       => ['presentation' => 'CompressionLegacy'],
+        'VideoLowFPS'               => ['presentation' => 'FPSLegacy'],
+        'ImageSaturation'           => ['presentation' => 'Percent255'],
+        'ImageHUE'                  => ['presentation' => 'HUELegacy'],
+        'ImageNightBrightness'      => ['topics' => ['image/brightness/night']],
+        'ImageNightContrast'        => ['topics' => ['image/contrast/night']],
+        'ImageNightSharpness'       => ['topics' => ['image/sharpness/night']],
+        'ImageNightSaturation'      => ['topics' => ['image/saturation/night'], 'presentation' => 'Percent255'],
+        'ImageNightHUE'             => ['topics' => ['image/hue/night'], 'presentation' => 'HUELegacy'],
+        'ImageTransformFlip'        => ['topics' => ['image/flip']],
+        'ImageTransformMirror'      => ['topics' => ['image/mirror']],
+        'ImageNightTransformFlip'   => ['topics' => ['image/flip/night']],
+        'ImageNightTransformMirror' => ['topics' => ['image/mirror/night']],
+        'ImageGammaPreset'          => ['topics' => ['image/gamma'], 'presentation' => 'GammaLegacy'],
+        'ImageNightGammaPreset'     => ['topics' => ['image/gamma/night'], 'presentation' => 'GammaLegacy'],
+        'ImageDenoiseAuto'          => ['topics' => ['image/autodenoise'], 'values' => ['0' => '1', '1' => '0']],
+        'ImageDenoisePreset'        => ['topics' => ['image/manualdenoise'], 'presentation' => 'Percent255'],
+        'ImageWDREnable'            => ['topics' => ['image/hardwarewdr']],
+        'ImageLDCValue'             => ['topics' => ['image/lenserectify'], 'presentation' => 'LDCLegacy'],
+        'OverlayName'               => ['topics' => ['overlay/cameraname']],
+        'OverlayNameEnable'         => ['topics' => ['overlay/showname']],
+        'OverlayTimestampEnable'    => ['topics' => ['overlay/showtimestamp']],
+    ];
+
+    protected static $LegacyOnly = [
+        'PrivacyRegion1XOrigin',
+        'PrivacyRegion1YOrigin',
+        'PrivacyRegion1Height',
+        'PrivacyRegion1Width',
+        'PrivacyRegion2XOrigin',
+        'PrivacyRegion2YOrigin',
+        'PrivacyRegion2Height',
+        'PrivacyRegion2Width',
+        'PrivacyRegion3XOrigin',
+        'PrivacyRegion3YOrigin',
+        'PrivacyRegion3Height',
+        'PrivacyRegion3Width',
+        'PrivacyRegion4XOrigin',
+        'PrivacyRegion4YOrigin',
+        'PrivacyRegion4Height',
+        'PrivacyRegion4Width',
+    ];
+
+    protected static $OnDemand = [
+        'AudioANREnable',
+        'ImageMode',
+        'ImageModeState',
+        'ImageNightBrightness',
+        'ImageNightSaturation',
+        'ImageNightHUE',
+        'ImageNightContrast',
+        'ImageNightSharpness',
+        'ImageNightDenoiseAuto',
+        'ImageNightDenoisePreset',
+        'ImageNightTransformFlip',
+        'ImageNightTransformMirror',
+        'ImageNightFlickerMode',
+        'ImageNightFlickerFrequency',
+        'ImageNightGammaAuto',
+        'ImageNightGammaPreset',
+        'ImageNightGammaGval',
+        'ImageNightVibrancyAuto',
+        'ImageNightVibrancyValue',
+        'ImageNightBlacklevelAuto',
+        'ImageNightBlacklevelValue',
+        'ImageNightIsomax',
+        'ImageNightWDREnable',
+        'ImageNightWDRStrength',
+        'ImageLDCEnable',
+        'ImageLDCValue',
+        'PrivacyRegion5Enable',
+        'PrivacyRegion5Color',
+        'PrivacyRegion6Enable',
+        'PrivacyRegion6Color',
+        'PrivacyRegion7Enable',
+        'PrivacyRegion7Color',
+        'PrivacyRegion8Enable',
+        'PrivacyRegion8Color',
+    ];
+
     public function Create()
     {
-        if (!IPS_VariableProfileExists('INSTAR.AudioCodec')) {
-            $this->RegisterProfileStringEx('INSTAR.AudioCodec', 'Information', '', '', [
-                ['alaw', $this->Translate('alaw'), '', 0x00FF00],
-                ['ulaw', $this->Translate('ulaw'), '', 0x00FF00],
-                ['pcm', $this->Translate('pcm'), '', 0x00FF00],
-                ['aac', $this->Translate('aac'), '', 0x00FF00]
-            ]);
-        }
-        if (!IPS_VariableProfileExists('INSTAR.Compression')) {
-            $this->RegisterProfileInteger('INSTAR.Compression', 'Information', '', '', 1, 10, 1);
-        }
-        if (!IPS_VariableProfileExists('INSTAR.FPS')) {
-            $this->RegisterProfileInteger('INSTAR.FPS', 'Information', '', '', 1, 30, 1);
-        }
-        if (!IPS_VariableProfileExists('INSTAR.GOP')) {
-            $this->RegisterProfileInteger('INSTAR.GOP', 'Information', '', '', 1, 120, 1);
-        }
-        if (!IPS_VariableProfileExists('INSTAR.HUE')) {
-            $this->RegisterProfileInteger('INSTAR.HUE', 'Information', '', '', 0, 360, 1);
-        }
-        if (!IPS_VariableProfileExists('INSTAR.Denoise')) {
-            $this->RegisterProfileInteger('INSTAR.Denoise', 'Information', '', '', 1, 16, 1);
-        }
-        if (!IPS_VariableProfileExists('INSTAR.FlickerMode')) {
-            $this->RegisterProfileInteger('INSTAR.FlickerMode', 'Information', '', '', 0, 2, 1);
-        }
-        if (!IPS_VariableProfileExists('INSTAR.FlickerFrequency')) {
-            $this->RegisterProfileStringEx('INSTAR.FlickerFrequency', 'Information', '', '', [
-                [50, '50', '', 0x00FF00],
-                [55, '55', '', 0x00FF00],
-                [60, '60', '', 0x00FF00],
-            ]);
-        }
-        if (!IPS_VariableProfileExists('INSTAR.Gamma')) {
-            $this->RegisterProfileInteger('INSTAR.Gamma', 'Information', '', '', 1, 18, 1);
-        }
-        if (!IPS_VariableProfileExists('INSTAR.Blacklevel')) {
-            $this->RegisterProfileInteger('INSTAR.Blacklevel', 'Information', '', '', 1, 25, 1);
-        }
-        if (!IPS_VariableProfileExists('INSTAR.Isomax')) {
-            $this->RegisterProfileInteger('INSTAR.Isomax', 'Information', '', '', 1, 32, 1);
-        }
-        if (!IPS_VariableProfileExists('INSTAR.WDRStrength')) {
-            $this->RegisterProfileInteger('INSTAR.WDRStrength', 'Information', '', '', 1, 7, 1);
-        }
-
         //Never delete this line!
         parent::Create();
     }
@@ -153,5 +310,4 @@ class Multimedia extends InstarBaseModule
         //Never delete this line!
         parent::ApplyChanges();
     }
-
 }

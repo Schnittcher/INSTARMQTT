@@ -1,0 +1,766 @@
+<style>
+    html, body { overflow: hidden; }
+    #it {
+        --line: color-mix(in srgb, var(--content-color) 18%, transparent);
+        --soft: color-mix(in srgb, var(--content-color) 9%, transparent);
+        --bad: #e53935; --good: #43a047;
+        display: flex; flex-direction: column; gap: 0.6em; box-sizing: border-box; container-type: inline-size;
+        font-family: inherit; font-size: inherit; color: var(--content-color); touch-action: manipulation;
+    }
+    #it *, #it *::before { box-sizing: border-box; }
+    #it button, #it input { font: inherit; color: inherit; }
+    #it [hidden] { display: none !important; }
+    #it-stage { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 0.4em; align-items: center; justify-content: center; }
+    #it-frame { flex: none; container-type: size; position: relative; overflow: hidden; border-radius: 0.6em; background: var(--soft); }
+    #it-frame.alarm { box-shadow: 0 0 0 0.2em var(--bad); }
+    #it-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; -webkit-user-drag: none; pointer-events: none; }
+    #it-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; pointer-events: none; }
+    #it-frame.off #it-image { filter: grayscale(1) brightness(0.6); }
+    #it-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 1em; opacity: 0.7; }
+    #it-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #it-svg.edit { touch-action: none; cursor: crosshair; }
+    #it-svg polygon { vector-effect: non-scaling-stroke; stroke-width: 2; fill-opacity: 0.12; pointer-events: none; }
+    #it-svg polygon.sel { stroke-width: 3; fill-opacity: 0.3; cursor: move; }
+    #it-svg.edit polygon { pointer-events: all; }
+    #it-svg circle { stroke: #fff; stroke-width: 2; vector-effect: non-scaling-stroke; cursor: grab; }
+    .it-chip { position: absolute; left: 0.5em; padding: 0.15em 0.6em; border-radius: 1em; background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 0.85em; max-width: calc(100% - 1em); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; pointer-events: none; }
+    #it-state { bottom: 0.5em; max-width: calc(100% - 9em); }
+    #it-mode { position: absolute; right: 0.5em; bottom: 0.5em; display: flex; border-radius: 1em; overflow: hidden; background: rgba(0, 0, 0, 0.55); font-size: 0.85em; }
+    #it-mode button { border: 0; background: none; color: #fff; padding: 0.15em 0.7em; cursor: pointer; }
+    #it-mode button.on { background: var(--accent-color); font-weight: 700; }
+    #it-state::before { content: ''; display: inline-block; width: 0.55em; height: 0.55em; margin-right: 0.45em; border-radius: 50%; background: var(--dot, #9e9e9e); }
+    #it-alarm { flex: none; max-width: 100%; text-align: center; font-size: 0.9em; opacity: 0.75; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    #it-alarm.now { color: var(--bad); font-weight: 700; opacity: 1; }
+    #it-pad { position: absolute; right: 0.5em; bottom: 2.3em; display: grid; --s: min(2.2em, 24cqh); grid-template-columns: repeat(3, var(--s)); grid-auto-rows: var(--s); gap: 0.15em; }
+    #it-pad button { border: 0; border-radius: 0.5em; background: rgba(0, 0, 0, 0.5); color: #fff; padding: 18%; cursor: pointer; touch-action: none; }
+    #it-pad button:active { background: var(--accent-color); }
+    .it-bar { display: flex; flex-wrap: wrap; gap: 0.4em; justify-content: center; align-items: center; flex: none; }
+    .it-btn { display: flex; align-items: center; gap: 0.45em; border: 1px solid var(--line); background: var(--soft); border-radius: 0.7em; padding: 0.45em 0.7em; cursor: pointer; line-height: 1.2; }
+    .it-btn:hover { border-color: var(--accent-color); }
+    .it-btn.on { background: color-mix(in srgb, var(--accent-color) 25%, transparent); border-color: var(--accent-color); }
+    .it-btn.bad { background: color-mix(in srgb, var(--bad) 25%, transparent); border-color: var(--bad); }
+    .it-btn.hint { position: relative; }
+    .it-btn.hint::after { content: ''; position: absolute; top: -0.2em; right: -0.2em; width: 0.65em; height: 0.65em; border-radius: 50%; background: #fb8c00; }
+    #it-notes { flex: none; text-align: center; font-size: 0.9em; }
+    .it-btn:disabled { opacity: 0.45; cursor: default; }
+    #it svg.ic { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; display: block; }
+    #it-pad svg.ic { width: 100%; height: 100%; }
+    @container (max-width: 34em) { #it-buttons .it-btn span { display: none; } }
+    #it-menu { position: fixed; z-index: 5; min-width: 10em; max-width: 90vw; max-height: 80vh; overflow: auto; scrollbar-width: thin; padding: 0.35em; border-radius: 0.7em; background: var(--card-color); border: 1px solid var(--line); box-shadow: 0 0.4em 1.4em rgba(0, 0, 0, 0.35); }
+    #it-menu button { display: block; width: 100%; text-align: left; border: 0; background: none; border-radius: 0.5em; padding: 0.5em 0.7em; cursor: pointer; }
+    #it-menu button:hover { background: var(--soft); }
+    #it-menu .ask { padding: 0.4em 0.7em; font-weight: 700; }
+    #it-menu button.on { font-weight: 700; color: var(--accent-color); }
+    #it-edit { display: flex; flex-direction: column; gap: 0.5em; flex: none; }
+    .it-area { width: 2.1em; height: 2.1em; border-radius: 0.6em; border: 0.15em solid var(--c); background: color-mix(in srgb, var(--c) 25%, transparent); padding: 0; cursor: pointer; opacity: 0.55; }
+    .it-area.active { opacity: 1; }
+    .it-area.sel { background: var(--c); color: #fff; font-weight: 700; opacity: 1; }
+    #it-edit label { display: flex; align-items: center; gap: 0.45em; }
+    #it-edit input[type=text] { width: 9em; padding: 0.35em 0.5em; border-radius: 0.5em; border: 1px solid var(--line); background: var(--soft); user-select: text; }
+    #it-edit input[type=range] { width: 8em; accent-color: var(--accent-color); }
+    #it-edit input[type=checkbox] { width: 1.1em; height: 1.1em; accent-color: var(--accent-color); }
+    #it-mode svg.ic { width: 1.1em; height: 1.1em; }
+    #it-settings { display: flex; flex-direction: column; gap: 0.5em; flex: 0 1 auto; min-height: 0; max-height: 55%; }
+    #it-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(16em, 1fr)); gap: 0.4em 1.4em; overflow-y: auto; min-height: 3em; padding-right: 0.7em; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--content-color) 30%, transparent) transparent; }
+    .it-row { display: flex; align-items: center; justify-content: space-between; gap: 0.7em; }
+    .it-row input[type=range] { width: 7em; accent-color: var(--accent-color); }
+    .it-row input[type=checkbox] { width: 1.1em; height: 1.1em; accent-color: var(--accent-color); }
+    .it-row span:last-child { display: flex; align-items: center; gap: 0.5em; }
+    .it-row input[type=text], .it-row input[type=time] { width: 8em; padding: 0.25em 0.4em; border-radius: 0.5em; border: 1px solid var(--line); background: var(--soft); user-select: text; }
+    .it-row output { min-width: 3em; text-align: right; }
+    .it-row select { font: inherit; color: inherit; background: var(--card-color); border: 1px solid var(--line); border-radius: 0.5em; padding: 0.25em; }
+    #it-menu input { width: 100%; box-sizing: border-box; padding: 0.4em 0.6em; margin-bottom: 0.3em; border-radius: 0.5em; border: 1px solid var(--line); background: var(--soft); }
+    #it-hint { text-align: center; font-size: 0.85em; opacity: 0.7; }
+</style>
+<div id="it">
+    <div id="it-stage">
+        <div id="it-frame">
+            <img id="it-image" alt="" hidden>
+            <video id="it-video" autoplay muted playsinline hidden></video>
+            <div id="it-empty"></div>
+            <svg id="it-svg" preserveAspectRatio="none"></svg>
+            <div id="it-state" class="it-chip"></div>
+            <div id="it-mode" hidden><button id="it-m-sound" type="button" hidden></button><button id="it-m-live" type="button"></button><button id="it-m-image" type="button"></button></div>
+            <div id="it-pad" hidden></div>
+        </div>
+        <div id="it-alarm" hidden></div>
+    </div>
+    <div id="it-buttons" class="it-bar"></div>
+    <div id="it-edit" hidden>
+        <div id="it-areas" class="it-bar"></div>
+        <div class="it-bar">
+            <label><input id="it-on" type="checkbox"><span id="it-t-on"></span></label>
+            <label><span id="it-t-name"></span><input id="it-name" type="text" maxlength="32"></label>
+            <label><span id="it-t-sens"></span><input id="it-sens" type="range" min="1" max="100"><output id="it-sensv"></output></label>
+        </div>
+        <div id="it-hint"></div>
+        <div class="it-bar">
+            <button id="it-save" class="it-btn on" type="button"></button>
+            <button id="it-discard" class="it-btn" type="button"></button>
+            <button id="it-close" class="it-btn" type="button"></button>
+        </div>
+    </div>
+    <div id="it-settings" hidden>
+        <div id="it-notes" hidden></div>
+        <div id="it-groups" class="it-bar"></div>
+        <div id="it-rows"></div>
+        <div class="it-bar"><button id="it-s-close" class="it-btn" type="button"></button></div>
+    </div>
+    <div id="it-menu" hidden></div>
+</div>
+<script>
+    (function () {
+        const $ = (id) => document.getElementById('it-' + id);
+        const root = document.getElementById('it');
+        const NS = 'http://www.w3.org/2000/svg';
+        const ICONS = {
+            shield: 'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z',
+            bell: 'M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4',
+            gear: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
+            sound: 'M4 10v4h3l5 4V6L7 10zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11',
+            horn: 'M3 10v4h3l9 5V5L6 10zM18.5 9.5a4 4 0 0 1 0 5M7 14.5V20h3v-4',
+            mute: 'M4 10v4h3l5 4V6L7 10zM16 10l5 5M21 10l-5 5',
+            record: 'M12 4a8 8 0 1 0 .01 0M12 9a3 3 0 1 0 .01 0',
+            moon: 'M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z',
+            eye: 'M4 4l16 16M9.5 5.6A10 10 0 0 1 22 12a15 15 0 0 1-3 3.6M6 7.5A15 15 0 0 0 2 12s4 7 10 7a10 10 0 0 0 4-.9',
+            play: 'M3 6h12v12H3zM15 10l6-3v10l-6-3',
+            pin: 'M12 21c-4-4.5-6-7.6-6-11a6 6 0 0 1 12 0c0 3.4-2 6.5-6 11zM12 8a2 2 0 1 0 .01 0',
+            area: 'M5 5l14 2-2 12-11-1zM5 5h.01M19 7h.01M17 19h.01M6 18h.01',
+            up: 'M6 15l6-6 6 6', down: 'M6 9l6 6 6-6', left: 'M15 6l-6 6 6 6', right: 'M9 6l6 6-6 6',
+            zoomin: 'M11 4a7 7 0 1 0 .01 0M16 16l5 5M11 8v6M8 11h6', zoomout: 'M11 4a7 7 0 1 0 .01 0M16 16l5 5M8 11h6'
+        };
+        let data = {areas: [], zones: [], settings: [], hints: [], frame: [16, 9]};
+        let texts = {};
+        let edit = null;      // {kind, id, on, name, sensitivity, points, polygon}, Entwurf des gewählten Bereichs
+        let view = '';        // geöffneter Bereich unter dem Bild: '', 'edit' oder 'settings'
+        let group = '';       // gewählte Gruppe der Einstellungen
+        const itemsOf = (kind) => kind === 'zone' ? data.zones : data.areas;
+        let drag = null;
+        let pending = null;   // gespeicherter Entwurf, der auf die Bestätigung der Kamera wartet
+        let pendingTimer = 0;
+        let refreshTimer = 0;
+        let refreshEvery = -1;
+
+        const hold = {};      // Sofort angezeigte Werte, bis die Kamera sie bestätigt
+
+        // Die Kamera meldet Änderungen verspätet: den neuen Wert sofort zeigen und alte Meldungen so lange ignorieren
+        function send(ident, value, key, shown) {
+            clearTimeout(hold[key] && hold[key].timer);
+            const last = hold[key] ? hold[key].last : data[key];
+            hold[key] = {value: shown, last: last, timer: setTimeout(() => { data[key] = hold[key].last; delete hold[key]; draw(); }, 20000)};
+            data[key] = shown;
+            requestAction(ident, value);
+            draw();
+        }
+        function applyHold(update) {
+            Object.keys(hold).forEach((key) => {
+                if (!(key in update)) { return; }
+                if (JSON.stringify(update[key]) === JSON.stringify(hold[key].value)) {
+                    clearTimeout(hold[key].timer);
+                    delete hold[key];
+                } else {
+                    hold[key].last = update[key];
+                    update[key] = hold[key].value;
+                }
+            });
+        }
+
+        const node = (tag, className, text) => {
+            const n = document.createElement(tag);
+            if (className) { n.className = className; }
+            if (text !== undefined) { n.textContent = text; }
+            return n;
+        };
+        const icon = (name) => {
+            const s = document.createElementNS(NS, 'svg');
+            s.setAttribute('viewBox', '0 0 24 24');
+            s.setAttribute('class', 'ic');
+            const p = document.createElementNS(NS, 'path');
+            p.setAttribute('d', ICONS[name]);
+            s.appendChild(p);
+            return s;
+        };
+        const time = (t) => {
+            const d = new Date(t * 1000);
+            const today = d.toDateString() === new Date().toDateString();
+            return today ? d.toLocaleTimeString() : d.toLocaleString();
+        };
+
+        // Größe: sichtbare Fläche ohne die Ränder der Visualisierung, das Bild behält sein Seitenverhältnis
+        function fit() {
+            const style = getComputedStyle(document.body);
+            const visible = Math.min(window.innerHeight, document.documentElement.clientHeight || window.innerHeight);
+            root.style.height = Math.max(0, Math.floor(visible - parseFloat(style.marginTop) - parseFloat(style.marginBottom))) + 'px';
+            const stage = $('stage').getBoundingClientRect();
+            const ratio = data.frame[0] / data.frame[1];
+            const line = $('alarm').hidden ? 0 : $('alarm').offsetHeight + parseFloat(getComputedStyle($('stage')).rowGap);
+            const width = Math.max(0, Math.min(stage.width - 6, (stage.height - 6 - line) * ratio));
+            $('frame').style.width = width + 'px';
+            $('frame').style.height = width / ratio + 'px';
+            drawAreas();
+        }
+
+        function closeMenu() { $('menu').hidden = true; }
+        function openMenu(anchor, entries, before) {
+            const menu = $('menu');
+            // Die Schaltflächen werden bei neuen Werten neu aufgebaut, deshalb die Lage merken
+            const r = anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : anchor;
+            menu.replaceChildren(...(before ? [before] : []), ...entries.map(([text, on, action]) => {
+                const b = node('button', on ? 'on' : '', text);
+                b.type = 'button';
+                b.onclick = () => { closeMenu(); action(r); };
+                return b;
+            }));
+            menu.hidden = false;
+            const m = menu.getBoundingClientRect();
+            menu.style.left = Math.max(4, Math.min(r.left, window.innerWidth - m.width - 4)) + 'px';
+            menu.style.top = Math.max(4, r.top - m.height - 6) + 'px';
+        }
+        document.addEventListener('pointerdown', (e) => {
+            if (!$('menu').hidden && !$('menu').contains(e.target)) { closeMenu(); }
+        });
+
+        function button(name, text, className, action) {
+            const b = node('button', 'it-btn' + (className ? ' ' + className : ''));
+            b.type = 'button';
+            b.title = text;
+            b.append(icon(name), node('span', '', text));
+            b.onclick = () => action(b);
+            return b;
+        }
+
+        function drawButtons() {
+            const list = [];
+            if (data.armed !== null && data.armed !== undefined) {
+                list.push(button('shield', data.armed ? texts.armed : texts.disarmed, data.armed ? 'on' : '', () => send('Armed', !data.armed, 'armed', !data.armed)));
+            }
+            if (data.mute !== null && data.mute !== undefined) {
+                const muted = data.muteUntil * 1000 > Date.now() ? texts.mutedUntil + ' ' + new Date(data.muteUntil * 1000).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}) : texts.muted;
+                list.push(button('bell', data.mute ? muted : texts.mute, data.mute ? 'bad' : '', (b) => openMenu(b, (data.mute ? [[texts.unmute, false, () => send('Mute', 0, 'mute', false)]] : []).concat(
+                    [[300, '5 ' + texts.minutes], [1800, '30 ' + texts.minutes], [3600, '1 ' + texts.hour], [14400, '4 ' + texts.hours], [43200, '12 ' + texts.hours]].map(([s, t]) => [t, false, () => { data.muteUntil = Date.now() / 1000 + s; send('Mute', s, 'mute', true); }])))));
+            }
+            if (data.signal) {
+                list.push(button('horn', texts.signal, '', (b) => openMenu(b, [[texts.signalPlay, false, () => requestAction('Signal', 1)], [texts.cancel, false, () => {}]], node('div', 'ask', texts.signalAsk))));
+            }
+            if (data.record !== null && data.record !== undefined) {
+                list.push(button('record', data.record ? texts.recording : texts.record, data.record ? 'bad' : '', (b) => data.record
+                    ? requestAction('Record', 0)
+                    : openMenu(b, [[30, '30 ' + texts.seconds], [60, '60 ' + texts.seconds], [300, '5 ' + texts.minutes], [900, '15 ' + texts.minutes]].map(([s, t]) => [t, false, () => requestAction('Record', s)]))));
+            }
+            if (data.night !== null && data.night !== undefined) {
+                list.push(button('moon', texts.night, data.night === 1 ? 'on' : '', (b) => openMenu(b, [2, 1, 0].map((m) => [texts.nightModes[m], data.night === m, () => send('Night', m, 'night', m)]))));
+            }
+            if (data.zones.length) {
+                list.push(button('eye', texts.privacy, data.zones.some((z) => z.on) ? 'on' : '', (b) => openMenu(b, [[texts.draw + ' …', false, () => startEdit('zone')]].concat(data.zones.map((z) => [(z.on ? '✓ ' : '') + z.title, z.on, () => send('Region', JSON.stringify({id: z.id, on: !z.on}), 'zones', data.zones.map((x) => x.id === z.id ? Object.assign({}, x, {on: !z.on}) : x))])))));
+            }
+            const presets = data.presets || [];
+            if (data.pan || data.zoom || presets.length) {
+                list.push(button('pin', texts.positions, data.tour ? 'on' : '', (b) => openMenu(b, presets.map((p) => [p.name || texts.position + ' ' + p.id, false, () => requestAction('Preset', p.id)]).concat(
+                    data.tour === null || data.tour === undefined ? [] : [[data.tour ? texts.stopTour : texts.startTour, data.tour, () => send('Tour', !data.tour, 'tour', !data.tour)]],
+                    [[texts.savePosition + ' …', false, openSaveMenu]]))));
+            }
+            if (data.stream && !liveSupported()) {
+                list.push(button('play', texts.live, '', () => openObject(data.stream)));
+            }
+            if (data.areas.length) {
+                list.push(button('area', texts.areas, '', () => startEdit('area')));
+            }
+            if (data.settings.length) {
+                const gear = button('gear', texts.settings, data.hints.length ? 'hint' : '', openSettings);
+                if (data.hints.length) { gear.title = data.hints.join(' '); }
+                list.push(gear);
+            }
+            list.forEach((b) => { b.disabled = !data.configured; });
+            $('buttons').replaceChildren(...list);
+        }
+
+        function drawPad() {
+            const pad = $('pad');
+            const kind = (data.pan ? 'p' : '') + (data.zoom ? 'z' : '');
+            pad.hidden = !kind || edit !== null;
+            // Nur bei geänderten Funktionen neu aufbauen, sonst bricht eine gedrückte Taste ab
+            if (pad.dataset.kind === kind) { return; }
+            pad.dataset.kind = kind;
+            pad.replaceChildren();
+            ['zoomout', 'up', 'zoomin', 'left', 'down', 'right'].forEach((command) => {
+                if (!(command.startsWith('zoom') ? data.zoom : data.pan)) {
+                    if (data.pan) { pad.append(node('span')); }
+                    return;
+                }
+                const b = node('button');
+                b.type = 'button';
+                b.title = texts[command];
+                b.append(icon(command));
+                let moving = false;
+                // Die Kamera fährt, solange die Taste gedrückt ist
+                b.onpointerdown = (e) => { b.setPointerCapture(e.pointerId); moving = true; requestAction('Ptz', command); };
+                b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => { if (moving) { moving = false; requestAction('Ptz', 'stop'); } };
+                pad.append(b);
+            });
+        }
+
+        function drawAreas() {
+            const svg = $('svg');
+            const [w, h] = data.frame;
+            svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+            svg.classList.toggle('edit', edit !== null);
+            const shapes = [];
+            const polygon = (area, points, selected) => {
+                const p = document.createElementNS(NS, 'polygon');
+                p.setAttribute('points', points.map((q) => q.join(',')).join(' '));
+                p.setAttribute('fill', area.color);
+                p.setAttribute('stroke', area.color);
+                if (selected) { p.setAttribute('class', 'sel'); }
+                p.dataset.id = area.id;
+                shapes.push(p);
+            };
+            // Ohne Bearbeitung nur die Bereiche zeigen, die gerade auslösen
+            (edit ? itemsOf(edit.kind) : data.areas).filter((a) => edit ? a.id !== edit.id && a.on : (data.alarmAreas || []).includes(a.id)).forEach((a) => polygon(a, a.points, false));
+            if (edit) {
+                const area = itemsOf(edit.kind).find((a) => a.id === edit.id);
+                polygon(area, edit.points, true);
+                const r = 9 * w / Math.max(1, svg.getBoundingClientRect().width);
+                edit.points.forEach((q, i) => {
+                    const c = document.createElementNS(NS, 'circle');
+                    c.setAttribute('cx', q[0]);
+                    c.setAttribute('cy', q[1]);
+                    c.setAttribute('r', r);
+                    c.setAttribute('fill', area.color);
+                    c.dataset.corner = i;
+                    shapes.push(c);
+                });
+            }
+            svg.replaceChildren(...shapes);
+        }
+
+        function draw() {
+            const known = data.online !== null && data.online !== undefined;
+            const supported = liveSupported();
+            const connecting = live.wanted && !!live.pc && !live.playing;
+            const showVideo = live.playing && live.wanted;
+            const image = shot.url || data.image;
+            $('buttons').hidden = view !== '';
+            $('edit').hidden = view !== 'edit';
+            $('settings').hidden = view !== 'settings';
+            if (view === 'settings') { drawSettings(); }
+            $('video').hidden = !showVideo;
+            $('m-sound').hidden = !showVideo || !live.audio;
+            if ($('m-sound').dataset.on !== String(live.sound)) {
+                $('m-sound').dataset.on = String(live.sound);
+                $('m-sound').title = texts.sound;
+                $('m-sound').replaceChildren(icon(live.sound ? 'sound' : 'mute'));
+            }
+            $('mode').hidden = !supported || edit !== null;
+            $('m-live').classList.toggle('on', live.wanted);
+            $('m-image').classList.toggle('on', !live.wanted);
+            $('empty').textContent = data.configured ? (image || showVideo ? '' : connecting ? texts.connecting : shot.loading ? texts.loading : texts.noImage) : texts.noCamera;
+            $('image').hidden = !image;
+            if (image && $('image').src !== image) { $('image').src = image; }
+            $('frame').classList.toggle('alarm', !!data.alarm);
+            $('frame').classList.toggle('off', data.online === false);
+            const state = $('state');
+            state.hidden = !data.configured || edit !== null;
+            state.style.setProperty('--dot', known ? (data.online ? 'var(--good)' : 'var(--bad)') : '#9e9e9e');
+            state.textContent = data.online === false ? texts.offline : [data.name, showVideo ? '' : connecting ? texts.connecting : supported && live.failed ? texts.noLive : shot.loading ? texts.loading : shot.url ? time(shot.time) : ''].filter(Boolean).join(' · ');
+            const alarm = $('alarm');
+            alarm.hidden = edit !== null || (!data.alarm && !data.alarmTime);
+            alarm.classList.toggle('now', !!data.alarm);
+            const trigger = data.trigger + (data.trigger && data.object ? ' (' + data.object + ')' : '');
+            alarm.textContent = data.alarm ? texts.alarm + ': ' + trigger : texts.lastAlarm + ': ' + [trigger, data.alarmTime ? time(data.alarmTime) : ''].filter(Boolean).join(', ');
+            drawButtons();
+            drawPad();
+            if (edit) { drawEditor(); }
+            fit();
+        }
+
+        // ---- Livebild ----
+        const live = {wanted: true, grab: false, audio: false, sound: false, pc: null, client: '', session: '', playing: false, failed: false, timer: 0, keep: 0, retry: 0};
+        const shot = {url: '', time: 0, loading: false, timer: 0};
+        const storageKey = () => 'instarTileMode' + data.id;
+        const liveSupported = () => !!data.stream && !!data.canLive && !!window.RTCPeerConnection;
+
+        function stopLive() {
+            clearTimeout(live.timer);
+            clearTimeout(live.retry);
+            clearInterval(live.keep);
+            if (live.session) { requestAction('LiveStop', live.session); }
+            if (live.pc) { live.pc.onconnectionstatechange = live.pc.ontrack = null; live.pc.close(); }
+            Object.assign(live, {pc: null, client: '', session: '', playing: false, audio: false});
+            $('video').srcObject = null;
+        }
+        function failLive() {
+            stopLive();
+            live.failed = true;
+            live.grab = false;
+            // Solange kein Livebild kommt, zeigt die Kachel den Schnappschuss und versucht es später noch einmal
+            live.retry = setTimeout(() => { live.failed = false; updateLive(); }, 60000);
+            requestImage();
+            draw();
+        }
+        async function startLive() {
+            const pc = new RTCPeerConnection();
+            const client = Math.random().toString(36).slice(2) + Date.now().toString(36);
+            Object.assign(live, {pc: pc, client: client});
+            live.timer = setTimeout(failLive, 20000);
+            pc.addTransceiver('video', {direction: 'recvonly'});
+            if (live.wanted) { pc.addTransceiver('audio', {direction: 'recvonly'}); }
+            const stream = new MediaStream();
+            pc.ontrack = (e) => {
+                stream.addTrack(e.track);
+                if (e.track.kind === 'audio') { live.audio = true; draw(); return; }
+                $('video').muted = !live.sound;
+                $('video').srcObject = stream;
+                $('video').play().catch(() => {});
+            };
+            pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed') { failLive(); } };
+            try {
+                await pc.setLocalDescription(await pc.createOffer());
+                // Alle eigenen Adressen sammeln, damit eine einzige Nachricht genügt
+                await new Promise((done) => {
+                    if (pc.iceGatheringState === 'complete') { done(); return; }
+                    pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { done(); } });
+                    setTimeout(done, 2000);
+                });
+                if (live.pc === pc) { requestAction('LiveStart', JSON.stringify({client: client, sdp: pc.localDescription.sdp})); }
+            } catch (e) {
+                if (live.pc === pc) { failLive(); }
+            }
+        }
+        function answerLive(answer) {
+            // Die Antwort erreicht alle geöffneten Kacheln, sie gilt aber nur für eine
+            if (answer.client !== live.client || !live.pc) { return; }
+            if (answer.error) { failLive(); return; }
+            live.session = answer.session;
+            live.keep = setInterval(() => requestAction('LiveKeepAlive', live.session), 10000);
+            live.pc.setRemoteDescription(answer.description).catch(failLive);
+        }
+        function updateLive() {
+            const run = (live.wanted || live.grab) && !live.failed && !document.hidden && data.configured && liveSupported();
+            if (run && !live.pc) { startLive(); }
+            if (!run && live.pc) { stopLive(); }
+            draw();
+        }
+        function setMode(wanted) {
+            live.wanted = wanted;
+            live.failed = false;
+            clearTimeout(live.retry);
+            try { localStorage.setItem(storageKey(), wanted ? 'live' : 'image'); } catch (e) { /* ohne Speicher gilt die Auswahl nur bis zum Neuladen */ }
+            if (!wanted) { requestImage(); }
+            updateLive();
+        }
+        // Übernimmt das gerade gezeigte Bild des Videostreams als Standbild
+        function capture() {
+            const video = $('video');
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            Object.assign(shot, {url: canvas.toDataURL('image/jpeg', 0.85), time: Date.now() / 1000});
+            setLoading(false);
+            live.grab = false;
+        }
+        function setLoading(loading) {
+            clearTimeout(shot.timer);
+            shot.loading = loading;
+            if (loading) { shot.timer = setTimeout(() => { shot.loading = false; draw(); }, 60000); }
+        }
+        // Holt ein neues Standbild: aus dem Videostream, weil die Kamera über MQTT nur etwa alle 15 Sekunden ein Bild liefert, ohne Stream über MQTT
+        function requestImage() {
+            if (document.hidden || !data.configured) { return; }
+            if (live.playing) { capture(); return; }
+            setLoading(true);
+            if (liveSupported() && !live.failed) {
+                live.grab = true;
+                updateLive();
+            } else {
+                requestAction('Snapshot', '');
+            }
+        }
+        $('video').onplaying = () => {
+            clearTimeout(live.timer);
+            live.playing = true;
+            if (live.grab) {
+                // Erst ein vollständig dargestelltes Bild übernehmen
+                const done = () => { if (live.playing && live.grab) { capture(); updateLive(); } };
+                if ($('video').requestVideoFrameCallback) { $('video').requestVideoFrameCallback(done); }
+                setTimeout(done, 500);
+            }
+            draw();
+        };
+        $('m-sound').onclick = () => {
+            live.sound = !live.sound;
+            $('video').muted = !live.sound;
+            draw();
+        };
+        $('m-live').onclick = () => setMode(true);
+        $('m-image').onclick = () => setMode(false);
+        document.addEventListener('visibilitychange', updateLive);
+        window.addEventListener('pagehide', stopLive);
+
+        // Speichert die aktuelle Position der Kamera auf einem der acht Plätze
+        function openSaveMenu(anchor) {
+            const name = node('input');
+            name.type = 'text';
+            name.maxLength = 32;
+            name.placeholder = texts.nameHint;
+            const slots = [1, 2, 3, 4, 5, 6, 7, 8].map((id) => ({id: id, name: '', ...data.presets.find((p) => p.id === id), used: data.presets.some((p) => p.id === id)}));
+            const title = (p) => texts.position + ' ' + p.id + (p.name ? ' · ' + p.name : '');
+            // Ältere Kameras kennen keine Namen
+            openMenu(anchor, slots.map((p) => [title(p) + (p.used && data.ptzNew ? ' (' + texts.occupied + ')' : ''), false, (r) => {
+                const save = () => requestAction('SavePreset', JSON.stringify({id: p.id, name: name.value.trim() || p.name}));
+                // Ältere Kameras melden nicht, welche Plätze belegt sind, dort wird immer gefragt
+                if (!p.used && data.ptzNew) {
+                    save();
+                } else {
+                    openMenu(r, [[texts.yes, false, save], [texts.cancel, false, () => {}]], node('div', 'ask', texts.overwrite.replace('%s', title(p).replace(texts.position + ' ', ''))));
+                }
+            }]), data.ptzNew ? name : null);
+        }
+
+        // ---- Einstellungen ----
+        let rowsShown = '';
+        let sliding = false;
+        function drawSettings() {
+            const groups = [...new Set(data.settings.map((s) => s.group))];
+            if (!groups.includes(group)) { group = groups[0]; }
+            $('notes').textContent = data.hints.join(' ');
+            $('notes').hidden = !data.hints.length;
+            const key = group + JSON.stringify(data.settings);
+            // Während ein Regler bewegt wird, nichts neu aufbauen
+            if (sliding || key === rowsShown) { return; }
+            rowsShown = key;
+            $('groups').replaceChildren(...groups.map((g) => {
+                const b = node('button', 'it-btn' + (g === group ? ' on' : ''), g);
+                b.type = 'button';
+                b.onclick = () => { group = g; drawSettings(); fit(); };
+                return b;
+            }));
+            const save = (s, value) => send('Setting', JSON.stringify({id: s.id, value: value}), 'settings', data.settings.map((x) => x.id === s.id ? Object.assign({}, x, {value: value}) : x));
+            $('rows').replaceChildren(...data.settings.filter((s) => s.group === group).map((s) => {
+                const row = node('label', 'it-row');
+                const right = node('span');
+                row.append(node('span', '', s.name), right);
+                let input;
+                if (s.max === 'restart') {
+                    input = node('button', 'it-btn', texts.restart);
+                    input.type = 'button';
+                    input.onclick = (e) => { e.preventDefault(); openMenu(input, [[texts.restart, false, () => requestAction('Setting', JSON.stringify({id: s.id, value: 1}))], [texts.cancel, false, () => {}]], node('div', 'ask', texts.restartAsk)); };
+                } else if (s.max === 'text' || s.max === 'time') {
+                    const isTime = s.max === 'time';
+                    const two = (n) => String(n).padStart(2, '0');
+                    input = node('input');
+                    input.type = s.max;
+                    input.maxLength = 32;
+                    input.value = isTime ? two(Math.floor(s.value / 3600)) + ':' + two(Math.floor(s.value / 60) % 60) : s.value;
+                    // Während der Eingabe nichts neu aufbauen
+                    input.onfocus = () => { sliding = true; };
+                    input.onblur = () => { sliding = false; drawSettings(); };
+                    input.onchange = () => {
+                        const text = input.value.trim();
+                        if (text) { save(s, isTime ? Number(text.slice(0, 2)) * 3600 + Number(text.slice(3, 5)) * 60 : text); }
+                    };
+                } else if (Array.isArray(s.max)) {
+                    input = node('select');
+                    s.max.forEach((text, i) => { const o = node('option', '', text); o.value = i; input.append(o); });
+                    input.value = s.value;
+                    input.onchange = () => save(s, Number(input.value));
+                } else {
+                    input = node('input');
+                    input.type = s.max === 1 ? 'checkbox' : 'range';
+                    if (s.max === 1) {
+                        input.checked = s.value === 1;
+                        input.onchange = () => save(s, input.checked ? 1 : 0);
+                    } else {
+                        input.min = s.min;
+                        input.max = s.max;
+                        input.step = s.max > 500 ? 15 : 1;
+                        input.value = s.value;
+                        const out = node('output', '', s.value + s.unit);
+                        input.oninput = () => { sliding = true; out.textContent = input.value + s.unit; };
+                        input.onchange = () => { sliding = false; save(s, Number(input.value)); };
+                        right.append(input, out);
+                        return row;
+                    }
+                }
+                right.append(input);
+                return row;
+            }));
+        }
+        function openSettings() {
+            view = 'settings';
+            sliding = false;
+            rowsShown = '';
+            draw();
+        }
+        $('s-close').onclick = () => { view = ''; draw(); };
+
+        // ---- Alarmbereiche und Privatbereiche bearbeiten ----
+        const draftOf = (a, kind) => ({kind: kind, id: a.id, on: a.on, name: a.name, sensitivity: a.sensitivity, polygon: a.polygon, points: a.points.map((p) => p.slice())});
+        const same = (a, b) => a.on === b.on && a.name === b.name && a.sensitivity === b.sensitivity && JSON.stringify(a.points) === JSON.stringify(b.points);
+
+        function startEdit(kind, id) {
+            const items = itemsOf(kind);
+            edit = draftOf(items.find((a) => a.id === id) || items.find((a) => a.on) || items[0], kind);
+            view = 'edit';
+            $('name').parentElement.hidden = $('sens').parentElement.hidden = kind === 'zone';
+            $('hint').textContent = texts.hint;
+            fillEditor();
+            draw();
+        }
+        function stopEdit() {
+            edit = null;
+            view = '';
+            draw();
+        }
+        function fillEditor() {
+            $('on').checked = edit.on;
+            $('name').value = edit.name;
+            $('sens').value = edit.sensitivity;
+            $('sensv').textContent = edit.sensitivity + ' %';
+        }
+        function drawEditor() {
+            const items = itemsOf(edit.kind);
+            const current = items.find((a) => a.id === edit.id);
+            const changed = !same(current, edit);
+            $('save').disabled = $('discard').disabled = !changed || pending !== null;
+            $('areas').replaceChildren(...items.map((a, i) => {
+                const b = node('button', 'it-area' + (a.id === edit.id ? ' sel' : '') + (a.on ? ' active' : ''), String(i + 1));
+                b.type = 'button';
+                b.title = a.name || a.title;
+                b.style.setProperty('--c', a.color);
+                b.disabled = changed && a.id !== edit.id;
+                b.onclick = () => { startEdit(edit.kind, a.id); };
+                return b;
+            }));
+        }
+        function checkPending() {
+            const area = pending && itemsOf(pending.kind).find((a) => a.id === pending.id);
+            if (!area) { return; }
+            if (area.waiting) { pending.sent = true; return; }
+            // Das Modul zeigt neue Werte sofort an, bestätigt sind sie erst, wenn die Kamera sie meldet
+            if (pending.sent) {
+                clearTimeout(pendingTimer);
+                $('hint').textContent = same(area, pending) ? texts.saved : texts.notConfirmed;
+                pending = null;
+            }
+        }
+        $('on').onchange = () => { edit.on = $('on').checked; drawEditor(); };
+        $('name').oninput = () => { edit.name = $('name').value.trim(); drawEditor(); };
+        $('sens').oninput = () => { edit.sensitivity = Number($('sens').value); $('sensv').textContent = edit.sensitivity + ' %'; drawEditor(); };
+        $('discard').onclick = () => startEdit(edit.kind, edit.id);
+        $('close').onclick = stopEdit;
+        $('save').onclick = () => {
+            if (!edit.name && edit.kind === 'area') { edit.name = data.areas.find((a) => a.id === edit.id).name; fillEditor(); }
+            pending = draftOf(edit, edit.kind);
+            $('hint').textContent = texts.saving;
+            clearTimeout(pendingTimer);
+            pendingTimer = setTimeout(() => { pending = null; $('hint').textContent = texts.notConfirmed; if (edit) { drawEditor(); } }, 30000);
+            requestAction(edit.kind === 'zone' ? 'Zone' : 'Area', JSON.stringify(edit));
+            drawEditor();
+        };
+
+        const clamp = (v, max) => Math.max(0, Math.min(max, Math.round(v)));
+        const position = (e) => {
+            const r = $('svg').getBoundingClientRect();
+            return [clamp((e.clientX - r.left) / r.width * data.frame[0], data.frame[0]), clamp((e.clientY - r.top) / r.height * data.frame[1], data.frame[1])];
+        };
+        // Reihenfolge der Ecken wie bei der Kamera: Alarmbereiche laufen gegen, Privatbereiche mit dem Uhrzeiger
+        const box = (a, b) => {
+            const [l, r] = [Math.min(a[0], b[0]), Math.max(a[0], b[0])];
+            const [t, u] = [Math.min(a[1], b[1]), Math.max(a[1], b[1])];
+            return edit.kind === 'zone' ? [[l, t], [r, t], [r, u], [l, u]] : [[l, t], [l, u], [r, u], [r, t]];
+        };
+        $('svg').addEventListener('pointerdown', (e) => {
+            if (!edit || pending) { return; }
+            const at = position(e);
+            const corner = e.target.dataset ? e.target.dataset.corner : undefined;
+            if (corner !== undefined) {
+                drag = {type: 'corner', index: Number(corner)};
+            } else if (e.target.classList && e.target.classList.contains('sel')) {
+                drag = {type: 'move', from: at};
+            } else {
+                drag = {type: 'new', from: at};
+            }
+            drag.points = edit.points.map((p) => p.slice());
+            $('svg').setPointerCapture(e.pointerId);
+            e.preventDefault();
+        });
+        $('svg').addEventListener('pointermove', (e) => {
+            if (!drag || !edit) { return; }
+            const at = position(e);
+            const [w, h] = data.frame;
+            if (drag.type === 'corner') {
+                if (edit.polygon) {
+                    edit.points[drag.index] = at;
+                } else {
+                    edit.points = box(at, drag.points[(drag.index + 2) % 4]);
+                }
+            } else if (drag.type === 'move') {
+                const xs = drag.points.map((p) => p[0]);
+                const ys = drag.points.map((p) => p[1]);
+                const dx = Math.max(-Math.min(...xs), Math.min(w - Math.max(...xs), at[0] - drag.from[0]));
+                const dy = Math.max(-Math.min(...ys), Math.min(h - Math.max(...ys), at[1] - drag.from[1]));
+                edit.points = drag.points.map((p) => [p[0] + dx, p[1] + dy]);
+            } else if (drag.points.length === 4) {
+                edit.points = box(drag.from, at);
+            }
+            drawAreas();
+        });
+        const drop = () => {
+            if (!drag || !edit) { return; }
+            // Die Kamera verlangt mindestens 100 Pixel, ein kurzer Tipp verändert nichts
+            const xs = edit.points.map((p) => p[0]);
+            const ys = edit.points.map((p) => p[1]);
+            if (Math.max(...xs) - Math.min(...xs) < 100 || Math.max(...ys) - Math.min(...ys) < 100) { edit.points = drag.points; }
+            drag = null;
+            drawAreas();
+            drawEditor();
+        };
+        $('svg').addEventListener('pointerup', drop);
+        $('svg').addEventListener('pointercancel', drop);
+
+        // Neue Bilder nur anfordern, solange die Kachel sichtbar ist
+        function schedule() {
+            if (refreshEvery === data.interval) { return; }
+            refreshEvery = data.interval;
+            clearInterval(refreshTimer);
+            if (data.interval > 0) {
+                refreshTimer = setInterval(() => { if (document.hidden || !data.configured || live.playing || live.pc) { return; }
+                    if (liveSupported() && !live.failed) { requestImage(); } else { requestAction('Refresh', ''); }
+                }, data.interval * 1000);
+            }
+        }
+
+        window.handleMessage = function (json) {
+            const update = JSON.parse(json);
+            if (update.live) { answerLive(update.live); return; }
+            if (update.texts) {
+                texts = update.texts;
+                $('m-live').textContent = 'Live';
+                $('m-image').textContent = texts.image;
+                $('t-on').textContent = texts.active;
+                $('t-name').textContent = texts.name;
+                $('t-sens').textContent = texts.sensitivity;
+                $('save').textContent = texts.save;
+                $('discard').textContent = texts.discard;
+                $('close').textContent = $('s-close').textContent = texts.close;
+            }
+            if (update.image && !update.texts && (live.failed || !liveSupported())) {
+                // Ohne Stream gilt das Bild der Kamera, bei imagePending folgt noch ein neueres
+                shot.url = '';
+                if (!update.imagePending) { setLoading(false); }
+            }
+            applyHold(update);
+            Object.assign(data, update);
+            checkPending();
+            if (edit && !itemsOf(edit.kind).some((a) => a.id === edit.id)) { stopEdit(); }
+            if (update.texts) {
+                try { live.wanted = localStorage.getItem(storageKey()) !== 'image'; } catch (e) { /* ohne Speicher gilt das Livebild */ }
+            }
+            updateLive();
+            schedule();
+            if (update.texts && !live.wanted) { requestImage(); }
+        };
+        window.addEventListener('resize', fit);
+    })();
+</script>

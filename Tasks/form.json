@@ -1,21 +1,44 @@
 {
     "elements": [
         {
-            "type": "ValidationTextBox",
-            "name": "MQTTTopicPraefix",
-            "caption": "MQTT Topic Präfix"
+            "type": "Label",
+            "name": "Camera",
+            "caption": "Camera",
+            "bold": true
         },
         {
-            "type": "ValidationTextBox",
-            "name": "MQTTKlientID",
-            "caption": "MQTT Klient ID"
+            "type": "ExpansionPanel",
+            "name": "Connection",
+            "caption": "MQTT connection",
+            "items": [
+                {
+                    "type": "ValidationTextBox",
+                    "name": "MQTTTopicPraefix",
+                    "caption": "MQTT Topic Prefix"
+                },
+                {
+                    "type": "ValidationTextBox",
+                    "name": "MQTTKlientID",
+                    "caption": "MQTT Client ID"
+                }
+            ]
         },
         {
-            "type": "List",
+            "type": "CheckBox",
+            "name": "SnapshotImage",
+            "caption": "Show the last snapshot as an image"
+        },
+        {
+            "type": "Label",
+            "caption": "Select which variables are created. Variables that the camera does not support are never created."
+        },
+        {
+            "type": "Tree",
             "name": "Variables",
-            "caption": "",
+            "caption": "Variables",
             "add": false,
             "delete": false,
+            "rowCount": 20,
             "columns": [
                 {
                     "caption": "Ident",
@@ -27,44 +50,29 @@
                 {
                     "caption": "Index",
                     "name": "Pos",
-                    "width": "100px",
+                    "visible": false,
+                    "width": "0px",
                     "save": true
                 },
                 {
                     "caption": "Name",
                     "name": "Name",
                     "width": "auto",
-                    "save": true
-                },
-                {
-                    "caption": "Type",
-                    "name": "VarType",
-                    "visible": false,
-                    "width": "0px",
-                    "save": true
-                },
-                {
-                    "caption": "Profile",
-                    "name": "Profile",
-                    "visible": false,
-                    "width": "0px",
-                    "save": true
-                },
-                {
-                    "caption": "Action",
-                    "name": "Action",
-                    "visible": false,
-                    "width": "0px",
-                    "save": true
+                    "quickFilter": true
                 },
                 {
                     "caption": "Active",
                     "name": "Keep",
                     "width": "75px",
                     "edit": {
-                        "caption": "Active",
-                        "type": "CheckBox"
+                        "type": "CheckBox",
+                        "caption": "Active"
                     }
+                },
+                {
+                    "caption": "Note",
+                    "name": "Info",
+                    "width": "250px"
                 }
             ],
             "values": []
@@ -72,15 +80,31 @@
     ],
     "actions": [
         {
+            "type": "RowLayout",
+            "items": [
+                {
+                    "type": "Button",
+                    "caption": "Read values again",
+                    "onClick": "IPS_RequestAction($id, 'FormReadValues', '');"
+                },
+                {
+                    "type": "Button",
+                    "caption": "Reset to default selection",
+                    "confirm": "Reset the selection to default? It takes effect when you apply the changes. Variables that are no longer selected are then deleted.",
+                    "onClick": "IPS_RequestAction($id, 'FormDefaults', '');"
+                }
+            ]
+        },
+        {
             "type": "TestCenter"
         },
         {
             "type": "Label",
-            "caption": "Spenden / Schenkung"
+            "caption": "Donations"
         },
         {
             "type": "Label",
-            "caption": "Dieses Modul ist für die nicht kommerzielle Nutzung kostenlos, Schenkungen als Unterstützung für den Autor werden hier akzeptiert:    "
+            "caption": "This module is free for non-commercial use. Donations to support the author are accepted here:    "
         },
         {
             "type": "RowLayout",
@@ -102,5 +126,11 @@
             ]
         }
     ],
-    "status": []
+    "status": [
+        {
+            "code": 201,
+            "icon": "error",
+            "caption": "MQTT Topic Prefix or MQTT Client ID is missing"
+        }
+    ]
 }
