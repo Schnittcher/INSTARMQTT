@@ -26,13 +26,13 @@ Benutzername (2)      | Hier wird der Benutzername der hinzuzufügenden Kamera e
 Passwort (3)      | Hier wird das Passwort der hinzuzufügenden Kamera eingetragen
 Hinzufügen / Ausgewählten Eintrag löschen (4) | Über den Button "Hinzufügen", kann die Kamera dann dem Konfigurator hinzugefügt werden. Über den Button "Ausgewählten Eintrag löschen" kann eine ausgewählte Kamera aus der Liste entfernt werden.
 
-![Cam anlegen](/docs/pictures/konfigurator_cam_anlegen.png)
+![Cam anlegen](/docs/screenshots/konfigurator_cam_anlegen.png)
 
 Nach dem Anlegen sollte die Kamera in der Liste zu finden sein.
 
 **Beispiel**
 
-![Cam angelegt](/docs/pictures/konfigurator_cam_angelegt.png)
+![Cam angelegt](/docs/screenshots/konfigurator_cam_angelegt.png)
 
 Nun können die einzelnen Instanzen für die Kamera angelegt werden.
 
